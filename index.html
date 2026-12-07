@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cerro de Alportel · Quatre villas en Algarve</title>
+  <meta name="description" content="Quatre villas contemporaines à Cerro de Alportel, São Brás de Alportel, dans l'arrière-pays de l'Algarve.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="marque" href="#haut">Cerro de Alportel</a>
+    <nav>
+      <a href="#projet">Le projet</a>
+      <a href="#villa-d">Villa D</a>
+      <a href="#visite">Visite 3D</a>
+      <a href="#situation">Situation</a>
+    </nav>
+  </header>
+
+  <main id="haut">
+    <section class="hero">
+      <img src="./photos/06.jpg" alt="La villa D et sa piscine à débordement en fin de journée" fetchpriority="high">
+      <div class="hero-texte">
+        <p class="sur-titre">São Brás de Alportel · Algarve</p>
+        <h1>Quatre villas entre les oliviers</h1>
+        <p class="chapo">Des maisons contemporaines posées sur la colline de Cerro, face au couchant et aux collines de l'arrière-pays.</p>
+      </div>
+    </section>
+
+    <section id="projet" class="bloc projet">
+      <h2>Le projet</h2>
+      <div class="deux-col">
+        <p>Quatre villas, A, B, C et D, sur un terrain en pente au nord de São Brás de Alportel, à vingt minutes de Faro et de la côte. Chaque maison a son jardin, sa terrasse et sa piscine, et s'ouvre à l'ouest sur les oliviers et les collines boisées.</p>
+        <dl class="chiffres">
+          <div><dt>4</dt><dd>villas indépendantes</dd></div>
+          <div><dt>20 min</dt><dd>de Faro et de l'aéroport</dd></div>
+          <div><dt>Ouest</dt><dd>séjours tournés vers le couchant</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="villa-d" class="bloc">
+      <div class="entete-section">
+        <h2>La villa D</h2>
+        <p>Quinze vues, du jardin aux chambres. Cliquez sur une image pour l'agrandir.</p>
+      </div>
+      <div class="galerie" id="galerie"></div>
+    </section>
+
+    <section id="visite" class="bloc visite">
+      <h2>Visite 3D</h2>
+      <p>Bientôt : une visite libre des villas, pièce par pièce, sur ordinateur et sur téléphone.</p>
+      <div class="visite-cadre" id="visite-3d"><span>En préparation</span></div>
+    </section>
+
+    <section id="situation" class="bloc situation">
+      <h2>Situation</h2>
+      <div class="deux-col">
+        <div>
+          <p>Cerro de Alportel, 8150 São Brás de Alportel, Portugal. Un paysage de maquis, de chênes-lièges et d'oliveraies, au calme, à quelques minutes du centre de São Brás.</p>
+          <ul class="distances">
+            <li><span>São Brás de Alportel</span><span>5 min</span></li>
+            <li><span>Faro et aéroport</span><span>20 min</span></li>
+            <li><span>Plages de la côte</span><span>25 min</span></li>
+          </ul>
+        </div>
+        <a class="carte" href="https://www.openstreetmap.org/?mlat=37.16879&amp;mlon=-7.91583#map=13/37.16879/-7.91583" target="_blank" rel="noopener">
+          <img src="./photos/01_mini.jpg" alt="Vue aérienne de la villa D">
+          <span>Voir sur la carte</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <p>Cerro de Alportel · São Brás de Alportel · Algarve</p>
+    <p class="mention">Images générées avec assistance IA à partir du projet de l'architecte. Non contractuelles.</p>
+  </footer>
+
+  <dialog id="visionneuse" aria-label="Photo agrandie">
+    <button class="fermer" aria-label="Fermer">×</button>
+    <button class="prec" aria-label="Photo précédente">‹</button>
+    <figure><img alt=""><figcaption></figcaption></figure>
+    <button class="suiv" aria-label="Photo suivante">›</button>
+  </dialog>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

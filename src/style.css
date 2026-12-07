@@ -1,0 +1,96 @@
+:root {
+  --fond: #f6f2ea;
+  --fond-2: #ece5d8;
+  --encre: #23211d;
+  --gris: #6f6a60;
+  --olive: #5d6447;
+  --terre: #a5674a;
+  --titre: 'Cormorant Garamond', Georgia, serif;
+  --texte: 'Manrope', system-ui, sans-serif;
+  --marge: clamp(16px, 5vw, 72px);
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--fond); color: var(--encre); font: 400 17px/1.65 var(--texte); -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2 { font-family: var(--titre); font-weight: 500; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { font-size: clamp(34px, 4.5vw, 56px); margin-bottom: 28px; }
+
+/* Barre du haut */
+.nav { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between; align-items: center;
+  padding: 18px var(--marge); color: #fff; background: linear-gradient(rgba(20,18,14,.45), transparent); }
+.marque { font-family: var(--titre); font-size: 24px; text-decoration: none; }
+.nav nav { display: flex; gap: 28px; font-size: 14px; }
+.nav nav a { text-decoration: none; opacity: .9; }
+.nav nav a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+
+/* Ouverture */
+.hero { position: relative; height: 100svh; min-height: 560px; overflow: hidden; color: #fff; }
+.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(20,18,14,.6)); }
+.hero-texte { position: absolute; z-index: 1; left: var(--marge); right: var(--marge); bottom: clamp(40px, 9vh, 96px); max-width: 760px; }
+.sur-titre { font-size: 13px; letter-spacing: .08em; margin-bottom: 14px; }
+.hero h1 { font-size: clamp(46px, 7.5vw, 104px); margin-bottom: 18px; }
+.chapo { font-size: clamp(17px, 1.6vw, 20px); max-width: 560px; opacity: .95; }
+
+/* Sections */
+.bloc { padding: clamp(72px, 11vw, 140px) var(--marge); }
+.deux-col { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
+.projet p { font-size: clamp(18px, 1.7vw, 22px); max-width: 640px; }
+.chiffres { display: grid; gap: 22px; }
+.chiffres div { border-top: 1px solid #d6cdbd; padding-top: 14px; }
+.chiffres dt { font-family: var(--titre); font-size: 40px; line-height: 1; color: var(--olive); }
+.chiffres dd { color: var(--gris); font-size: 15px; margin-top: 6px; }
+
+.entete-section { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 36px; }
+.entete-section h2 { margin-bottom: 0; }
+.entete-section p { color: var(--gris); max-width: 380px; font-size: 15px; }
+
+/* Galerie */
+.galerie { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.vignette { all: unset; cursor: pointer; position: relative; overflow: hidden; aspect-ratio: 3/2; background: var(--fond-2); }
+.vignette:first-child { grid-column: span 2; grid-row: span 2; }
+.vignette img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.vignette:hover img { transform: scale(1.04); }
+.vignette span { position: absolute; left: 12px; bottom: 10px; color: #fff; font-size: 14px; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+.vignette:focus-visible { outline: 2px solid var(--terre); outline-offset: 3px; }
+
+/* Visite 3D */
+.visite { background: var(--fond-2); }
+.visite p { color: var(--gris); max-width: 560px; margin-bottom: 32px; }
+.visite-cadre { aspect-ratio: 16/9; background: #d9d0c0; display: grid; place-items: center; color: var(--gris); font-size: 14px; letter-spacing: .06em; }
+
+/* Situation */
+.situation p { max-width: 560px; margin-bottom: 28px; }
+.distances { list-style: none; padding: 0; max-width: 460px; }
+.distances li { display: flex; justify-content: space-between; border-top: 1px solid #d6cdbd; padding: 12px 0; }
+.distances li span:last-child { color: var(--olive); font-weight: 600; }
+.carte { position: relative; display: block; text-decoration: none; overflow: hidden; }
+.carte img { aspect-ratio: 4/3; width: 100%; object-fit: cover; }
+.carte span { position: absolute; left: 14px; bottom: 12px; background: var(--fond); padding: 8px 14px; font-size: 14px; }
+
+/* Pied de page */
+.pied { padding: 40px var(--marge); border-top: 1px solid #d6cdbd; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--gris); }
+
+/* Visionneuse */
+dialog { border: 0; padding: 0; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; background: rgba(16,15,12,.96); color: #fff; }
+dialog::backdrop { background: transparent; }
+dialog[open] { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; }
+dialog figure { display: grid; gap: 14px; justify-items: center; padding: 56px 0 24px; height: 100vh; grid-template-rows: 1fr auto; }
+dialog figure img { max-height: calc(100vh - 140px); width: auto; object-fit: contain; }
+dialog figcaption { font-size: 15px; opacity: .85; text-align: center; padding: 0 12px; }
+dialog figcaption strong { font-weight: 600; margin-right: 8px; }
+dialog button { all: unset; cursor: pointer; font-size: 40px; line-height: 1; text-align: center; opacity: .8; }
+dialog button:hover { opacity: 1; }
+dialog .fermer { position: absolute; top: 14px; right: 22px; font-size: 34px; }
+
+@media (max-width: 760px) {
+  .nav nav { display: none; }
+  .deux-col { grid-template-columns: 1fr; }
+  .galerie { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .vignette span { font-size: 12px; }
+  dialog[open] { grid-template-columns: 36px 1fr 36px; }
+  dialog button { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .vignette img { transition: none; } }
