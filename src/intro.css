@@ -1,0 +1,43 @@
+:root { --fond: #efe8dc; --encre: #23211d; --gris: #6f6a60; --or: #c08a3e;
+  --titre: 'Cormorant Garamond', Georgia, serif; --texte: 'Manrope', system-ui, sans-serif; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--fond); color: var(--encre); font: 400 16px/1.5 var(--texte); }
+.scene, .scene canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+.etiquettes { position: fixed; inset: 0; pointer-events: none; }
+.etiquette { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font-size: 13px; font-weight: 500;
+  color: var(--encre); padding-bottom: 10px; transition: opacity .6s; }
+.etiquette::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 1px; height: 9px; background: currentColor; }
+.etiquette.ville { font-size: 14px; }
+.etiquette.nature { font-family: var(--titre); font-style: italic; font-size: 18px; color: #4c6b78; padding: 0; }
+.etiquette.nature::after { display: none; }
+.etiquette.aeroport::before { content: '✈ '; }
+.etiquette.projet { font-family: var(--titre); font-size: 24px; color: #7a4a23; }
+.etiquette.projet::after { height: 16px; width: 2px; background: var(--or); }
+
+.photo { position: fixed; inset: 0; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+.photo.visible { opacity: 1; }
+.photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(20,18,14,.55)); }
+
+.titres { position: fixed; left: clamp(20px, 5vw, 72px); bottom: clamp(90px, 14vh, 150px); max-width: 760px; pointer-events: none; }
+.titres .sur-titre { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px; opacity: 0; transition: opacity .8s; }
+.titres h1 { font-family: var(--titre); font-weight: 500; line-height: 1.02; font-size: clamp(40px, 6.5vw, 92px); opacity: 0; transition: opacity .8s; }
+.titres .on { opacity: 1; }
+body.sur-photo .titres { color: #fff; }
+
+.compteur { position: fixed; right: clamp(20px, 5vw, 72px); top: clamp(20px, 6vh, 60px); text-align: right; }
+.compteur .min { font-family: var(--titre); font-size: 64px; line-height: 1; color: var(--or); }
+.compteur .unite { font-family: var(--titre); font-size: 26px; margin-left: 6px; }
+.compteur .depuis { display: block; font-size: 12px; letter-spacing: .06em; color: var(--gris); }
+
+.commandes { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 14px; align-items: center;
+  background: rgba(255,255,255,.75); backdrop-filter: blur(6px); padding: 8px 12px; border-radius: 999px; font-size: 13px; }
+.commandes button { border: 0; background: none; font: inherit; cursor: pointer; padding: 4px 10px; border-radius: 999px; color: var(--encre); }
+.commandes #avance { width: min(32vw, 320px); accent-color: var(--or); }
+.styles { display: flex; gap: 2px; }
+.styles .actif { background: var(--encre); color: #fff; }
+.mention-ia { position: fixed; right: 14px; bottom: 6px; font-size: 10px; color: rgba(255,255,255,.85); opacity: 0; transition: opacity .8s; }
+.mention-ia.on { opacity: 1; }
+.note { position: fixed; left: 12px; bottom: 6px; font-size: 10px; color: var(--gris); }
+@media (max-width: 700px) { .styles { display: none; } .compteur .min { font-size: 44px; } }

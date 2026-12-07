@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Villa D, visite 360°</title>
+<meta name="claude:search" content="Visite virtuelle à 360 degrés du séjour, de la salle à manger et de la cuisine d'une villa, en images de synthèse réalistes. On fait glisser pour regarder autour de soi et on clique sur les ronds au sol pour se déplacer, comme une visite immobilière en ligne. Un petit plan indique où l'on se trouve et vers où l'on regarde.">
+<style>
+/* VOICE: calme, immobilier haut de gamme, la photo d'abord
+   IDEA: une visite immobilière 360° — on se tient dans la pièce
+   PICTURE: le panorama plein écran, rien d'autre ne le couvre que deux petits cartouches
+   COLOUR and TYPE: sable chaud #f4ede4, encre #2b2420, accent terre cuite #b4573f ; Fraunces pour le nom, Inter pour le reste
+   LAYOUT: titre en haut à gauche, plan cliquable en bas à gauche, aide en bas à droite */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Inter:wght@400;500&display=swap');
+:root{color-scheme:light dark;--sable:#f4ede4;--encre:#2b2420;--terre:#b4573f;--voile:rgba(244,237,228,.86)}
+:root[data-theme=dark]{--voile:rgba(36,30,27,.82);--sable:#241e1b;--encre:#f1e8de}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--voile:rgba(36,30,27,.82);--sable:#241e1b;--encre:#f1e8de}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d1815;font:15px/1.45 Inter,system-ui,sans-serif;color:var(--encre)}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#scene.prise{cursor:grabbing}
+.carte{position:fixed;background:var(--voile);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+#titre{top:16px;left:16px;padding:12px 16px 12px}
+#titre h1{margin:0;font:500 22px/1.1 Fraunces,Georgia,serif}
+#titre p{margin:4px 0 0;font-size:14px;opacity:.8}
+#plan{left:16px;bottom:16px;padding:10px 12px 8px;width:min(300px,calc(100vw - 32px))}
+#plan svg{display:block;width:100%;height:auto}
+#plan .leg{font-size:13px;opacity:.75;margin-top:4px}
+#aide{right:16px;bottom:16px;padding:10px 14px;font-size:13px;max-width:240px}
+.pt{cursor:pointer}
+.pt circle{fill:#fff;stroke:var(--terre);stroke-width:.09}
+.pt.ici circle{fill:var(--terre)}
+.pt:hover circle{fill:#f3d6cc}
+.etiq{position:fixed;transform:translate(-50%,-140%);padding:5px 10px;border-radius:999px;background:rgba(43,36,32,.78);color:#fff;font-size:13px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+#charge{position:fixed;inset:0;display:grid;place-items:center;background:#1d1815;color:#f1e8de;font-size:15px;z-index:5;transition:opacity .5s}
+#charge b{display:block;font:500 26px Fraunces,Georgia,serif;margin-bottom:8px;text-align:center}
+#barre{width:220px;height:3px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:14px;overflow:hidden}
+#barre i{display:block;height:100%;width:0;background:#d98b6f;transition:width .2s}
+button.pt-btn{all:unset}
+@media(max-width:600px){#titre h1{font-size:18px}#aide{display:none}#plan{width:min(230px,calc(100vw - 32px))}}
+</style>
+</head>
+<body>
+<div id="charge"><div><b>Villa D</b>Chargement des panoramas… <span id="pc">0 %</span><div id="barre"><i></i></div></div></div>
+<canvas id="scene"></canvas>
+<div class="carte" id="titre"><h1>Villa D · Piso -1</h1><p id="lieu">Séjour</p></div>
+<div class="carte" id="plan">
+  <svg id="svgplan" viewBox="2.2 -0.3 12.6 7.6" aria-label="Plan du séjour, de la salle à manger et de la cuisine"></svg>
+  <div class="leg">Jardin en bas · cliquez un point pour y aller</div>
+</div>
+<div class="carte" id="aide">Faites glisser pour regarder autour de vous. Cliquez sur un rond au sol pour avancer. Molette ou pincement pour zoomer.</div>
+<div id="etiqs"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from "three";
+{
+const PTS = [
+  {id:"P1", nom:"Séjour, côté suite", a:13.0, b:2.0},
+  {id:"P2", nom:"Séjour, côté jardin", a:12.0, b:5.8},
+  {id:"P3", nom:"Séjour, bibliothèque", a:9.8, b:1.9},
+  {id:"P5", nom:"Entre séjour et salle à manger", a:9.4, b:3.0},
+  {id:"P4", nom:"Salle à manger, baie", a:8.3, b:5.9},
+  {id:"P6", nom:"Salle à manger, côté cuisine", a:6.2, b:2.2},
+  {id:"P8", nom:"Cuisine, baie", a:5.6, b:6.0},
+  {id:"P7", nom:"Cuisine, plaque", a:3.9, b:5.9},
+];
+const OEIL = 1.60, PORTEE = 6.5;
+const canvas = document.getElementById("scene");
+const rendu = new THREE.WebGLRenderer({canvas, antialias:true});
+rendu.setPixelRatio(Math.min(devicePixelRatio, 2));
+rendu.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(75, 1, 0.05, 200);
+const geo = new THREE.SphereGeometry(60, 96, 48); geo.scale(-1, 1, 1);
+const matA = new THREE.MeshBasicMaterial({transparent:true, opacity:1, depthWrite:false});
+const matB = new THREE.MeshBasicMaterial({transparent:true, opacity:0, depthWrite:false});
+const sphA = new THREE.Mesh(geo, matA), sphB = new THREE.Mesh(geo, matB); sphB.renderOrder = 1;
+scene.add(sphA, sphB);
+
+// Le panorama regarde vers +a en son centre et +b (jardin) à sa droite : direction plan (da, db) -> three (x, z) = (-da, -db)
+const groupe = new THREE.Group(); scene.add(groupe);
+const anneauGeo = new THREE.RingGeometry(0.16, 0.24, 48); anneauGeo.rotateX(-Math.PI / 2);
+const discGeo = new THREE.CircleGeometry(0.16, 48); discGeo.rotateX(-Math.PI / 2);
+const etiqs = document.getElementById("etiqs");
+let ici = null, lon = 0, lat = -4, enCours = false;
+const tex = {};
+
+function hotspots(){
+  groupe.clear(); etiqs.textContent = "";
+  for (const p of PTS) {
+    if (p === ici) continue;
+    const da = p.a - ici.a, db = p.b - ici.b, d = Math.hypot(da, db);
+    if (d > PORTEE) continue;
+    const g = new THREE.Group(); g.position.set(-da, -OEIL + 0.01, -db); g.userData.p = p;
+    const r = new THREE.Mesh(anneauGeo, new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.95, depthTest:false}));
+    const c = new THREE.Mesh(discGeo, new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.28, depthTest:false}));
+    r.renderOrder = c.renderOrder = 2; r.userData.p = c.userData.p = p; g.add(r, c); groupe.add(g);
+    const e = document.createElement("div"); e.className = "etiq"; e.textContent = p.nom; etiqs.appendChild(e); g.userData.etiq = e;
+  }
+}
+
+function dessinerPlan(){
+  const s = document.getElementById("svgplan");
+  const cone = (() => { const ang = Math.atan2(-Math.sin(lon * Math.PI / 180), -Math.cos(lon * Math.PI / 180)), w = 0.55, R = 1.5;
+    const x1 = ici.a + R * Math.cos(ang - w), y1 = ici.b + R * Math.sin(ang - w), x2 = ici.a + R * Math.cos(ang + w), y2 = ici.b + R * Math.sin(ang + w);
+    return `<path d="M${ici.a} ${ici.b} L${x1} ${y1} A${R} ${R} 0 0 1 ${x2} ${y2} Z" fill="#b4573f" opacity=".28"/>`; })();
+  s.innerHTML = `
+    <rect x="2.8" y="0.32" width="11.4" height="6.1" fill="none" stroke="currentColor" stroke-width=".09" opacity=".55"/>
+    <rect x="2.8" y="0.32" width="6.0" height="1.2" fill="currentColor" opacity=".12"/>
+    ${[[3.4,5.28],[6.48,9.28],[11.28,13.68]].map(([a,b]) => `<line x1="${a}" x2="${b}" y1="6.42" y2="6.42" stroke="#7fa6b8" stroke-width=".16"/>`).join("")}
+    <rect x="4.24" y="2.72" width="1.06" height="2.66" rx=".05" fill="currentColor" opacity=".22"/>
+    <ellipse cx="7.7" cy="4.35" rx="1.15" ry=".58" fill="currentColor" opacity=".22"/>
+    <path d="M10.05 2.15 H11.05 V5.12 H11.8 V5.95 H10.05 Z" fill="currentColor" opacity=".22"/>
+    <rect x="2.82" y="1.52" width=".6" height="4.8" fill="currentColor" opacity=".16"/>
+    <text x="3.0" y="7.15" font-size=".42" fill="currentColor" opacity=".7">cuisine</text>
+    <text x="6.6" y="7.15" font-size=".42" fill="currentColor" opacity=".7">salle à manger</text>
+    <text x="11.3" y="7.15" font-size=".42" fill="currentColor" opacity=".7">séjour</text>
+    ${cone}
+    ${PTS.map(p => `<g class="pt${p === ici ? " ici" : ""}" data-id="${p.id}"><circle cx="${p.a}" cy="${p.b}" r=".22"/></g>`).join("")}`;
+  for (const g of s.querySelectorAll(".pt")) g.addEventListener("click", () => aller(PTS.find(p => p.id === g.dataset.id)));
+}
+
+function aller(p, direct = false){
+  if (!p || p === ici || enCours) return;
+  document.getElementById("lieu").textContent = p.nom;
+  if (location.hash !== "#" + p.id.toLowerCase()) history.replaceState(null, "", "#" + p.id.toLowerCase());
+  if (direct || !ici) { const da = 8.6 - p.a, db = 3.6 - p.b; lon = Math.atan2(-db, -da) * 180 / Math.PI;   // regarde vers le centre de la pièce
+    matA.map = tex[p.id]; matA.needsUpdate = true; ici = p; hotspots(); dessinerPlan(); return; }
+  enCours = true; matB.map = tex[p.id]; matB.needsUpdate = true; matB.opacity = 0;
+  const t0 = performance.now(), fov0 = cam.fov, reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  groupe.visible = false; for (const e of etiqs.children) e.style.opacity = 0;
+  (function pas(t){
+    const k = Math.min(1, (t - t0) / (reduit ? 1 : 650)), e = k * k * (3 - 2 * k);
+    matB.opacity = e; cam.fov = fov0 - 10 * Math.sin(Math.PI * e); cam.updateProjectionMatrix();
+    if (k < 1) return requestAnimationFrame(pas);
+    matA.map = tex[p.id]; matA.needsUpdate = true; matB.opacity = 0; cam.fov = fov0; cam.updateProjectionMatrix();
+    ici = p; hotspots(); dessinerPlan(); groupe.visible = true; enCours = false;
+  })(t0);
+}
+
+// regard : glisser, molette, pincement, flèches
+let prise = null, pinch = null; const doigts = new Map();
+canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); doigts.set(e.pointerId, e); prise = {x:e.clientX, y:e.clientY, lon, lat, bouge:0}; canvas.classList.add("prise"); });
+canvas.addEventListener("pointermove", e => {
+  if (doigts.has(e.pointerId)) doigts.set(e.pointerId, e);
+  if (doigts.size === 2) { const [p, q] = [...doigts.values()], d = Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY);
+    if (pinch) zoom((pinch - d) * 0.15); pinch = d; return; }
+  if (!prise) { survol(e); return; }
+  const k = cam.fov / canvas.clientHeight;
+  lon = prise.lon - (e.clientX - prise.x) * k; lat = Math.max(-85, Math.min(85, prise.lat + (e.clientY - prise.y) * k));
+  prise.bouge = Math.max(prise.bouge, Math.hypot(e.clientX - prise.x, e.clientY - prise.y));
+});
+canvas.addEventListener("pointerup", e => { doigts.delete(e.pointerId); pinch = null; canvas.classList.remove("prise");
+  if (prise && prise.bouge < 6) clic(e); prise = null; });
+canvas.addEventListener("wheel", e => { e.preventDefault(); zoom(e.deltaY * 0.04); }, {passive:false});
+addEventListener("keydown", e => { const m = {ArrowLeft:[-5,0], ArrowRight:[5,0], ArrowUp:[0,5], ArrowDown:[0,-5]}[e.key];
+  if (m) { lon += m[0]; lat = Math.max(-85, Math.min(85, lat + m[1])); } });
+// angle de vue horizontal fixe (~80°) quelle que soit la forme de l'écran : évite l'effet grand-angle étiré
+let hfov = 80;
+function majFov(){ const a = innerWidth / innerHeight;
+  cam.fov = Math.max(35, Math.min(80, 2 * Math.atan(Math.tan(hfov * Math.PI / 360) / a) * 180 / Math.PI)); cam.updateProjectionMatrix(); }
+function zoom(d){ hfov = Math.max(40, Math.min(100, hfov + d)); majFov(); }
+const ray = new THREE.Raycaster(), souris = new THREE.Vector2();
+function vise(e){ souris.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(souris, cam);
+  const h = ray.intersectObjects(groupe.children, true)[0]; return h && h.object.userData.p; }
+function survol(e){ const p = vise(e); canvas.style.cursor = p ? "pointer" : "";
+  for (const g of groupe.children) g.children[0].material.color.set(g.userData.p === p ? 0xf0b8a6 : 0xffffff); }
+function clic(e){ const p = vise(e); if (p) aller(p); }
+
+function taille(){ rendu.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; majFov(); }
+addEventListener("resize", taille); taille();
+const v = new THREE.Vector3();
+rendu.setAnimationLoop(() => {
+  const ph = THREE.MathUtils.degToRad(90 - lat), th = THREE.MathUtils.degToRad(lon);
+  cam.lookAt(Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th));
+  rendu.render(scene, cam);
+  if (ici && !enCours) for (const g of groupe.children) {
+    v.copy(g.position); v.y += 0.05; const vis = v.clone().applyMatrix4(cam.matrixWorldInverse).z < 0; v.project(cam);
+    const e = g.userData.etiq; e.style.opacity = vis && Math.abs(v.x) < 1 && Math.abs(v.y) < 1 ? 1 : 0;
+    e.style.left = (v.x + 1) / 2 * innerWidth + "px"; e.style.top = (1 - v.y) / 2 * innerHeight + "px";
+  }
+  if (ici && Math.round(lon) !== dessinerPlan.lon) { dessinerPlan.lon = Math.round(lon); dessinerPlan(); }
+});
+
+// chargement avec progression
+const chargeur = new THREE.TextureLoader(); let fait = 0;
+Promise.all(PTS.map(p => new Promise((ok, ko) => chargeur.load(p.id + ".jpg", t => {
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = rendu.capabilities.getMaxAnisotropy(); tex[p.id] = t; fait++;
+  document.getElementById("pc").textContent = Math.round(100 * fait / PTS.length) + " %";
+  document.querySelector("#barre i").style.width = 100 * fait / PTS.length + "%"; ok(); }, undefined, ko))))
+.then(() => {
+  const h = location.hash.slice(1).toUpperCase();
+  aller(PTS.find(p => p.id === h) || PTS[0], true);
+  const c = document.getElementById("charge"); c.style.opacity = 0; setTimeout(() => c.remove(), 600);
+  addEventListener("hashchange", () => aller(PTS.find(p => p.id === location.hash.slice(1).toUpperCase())));
+})
+.catch(() => { document.getElementById("pc").textContent = "— une image n'a pas pu être chargée."; });
+}
+</script>
+</body>
+</html>

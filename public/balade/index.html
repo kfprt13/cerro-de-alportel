@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Villa D, la balade</title>
+<meta name="claude:search" content="Balade en images dans une villa avec piscine : vue aérienne, arrivée, jardin, piscine, puis cuisine, séjour, chambres et salle de sport. En faisant défiler la page, la caméra avance dans chaque image et passe à la suivante. Un petit plan montre d'où chaque photo est prise.">
+<style>
+/* VOICE: calme, immobilier haut de gamme, l'image d'abord
+   IDEA: on avance dans la villa au rythme du doigt, d'une pièce à l'autre
+   PICTURE: la photo plein écran, toujours en mouvement lent ; un cartouche discret dit où l'on est
+   COLOUR and TYPE: sable #f4ede4, encre #2b2420, terre cuite #b4573f ; Fraunces pour les titres, Inter pour le reste
+   LAYOUT: image collée à l'écran, titre en haut à gauche, pièce en bas à gauche, sommaire à droite */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Inter:wght@400;500&display=swap');
+:root{color-scheme:light dark;--voile:rgba(244,237,228,.94);--encre:#2b2420;--terre:#b4573f}
+:root[data-theme=dark]{--voile:rgba(36,30,27,.82);--encre:#f1e8de}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--voile:rgba(36,30,27,.82);--encre:#f1e8de}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#1d1815;font:15px/1.45 Inter,system-ui,sans-serif;color:var(--encre)}
+#piste{position:relative}
+#ecran{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#1d1815}
+#vues{position:absolute;inset:0;z-index:0;isolation:isolate}
+.vue{position:absolute;inset:0;opacity:0;visibility:hidden;will-change:opacity;contain:strict}
+.vue img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;backface-visibility:hidden}
+.vue img.photo{will-change:transform}
+.vue .fond{object-fit:cover}
+.vue.contenu img.photo{object-fit:contain}
+.carte{position:absolute;z-index:2;background:var(--voile);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+#titre{top:16px;left:16px;padding:12px 16px}
+#titre h1{margin:0;font:500 22px/1.1 Fraunces,Georgia,serif}
+#titre p{margin:4px 0 0;font-size:14px;opacity:.8}
+#piece{left:16px;bottom:20px;padding:12px 18px 13px;transition:opacity .3s,transform .3s}
+#piece small{display:block;font-size:12px;letter-spacing:.02em;opacity:.7;font-variant-numeric:tabular-nums}
+#piece h2{margin:2px 0 0;font:500 24px/1.15 Fraunces,Georgia,serif}
+#piece.cache{opacity:0;transform:translateY(6px)}
+#plan{right:16px;bottom:20px;padding:10px 12px 9px;width:min(300px,42vw)}
+#plan svg{display:block;width:100%;height:auto;max-height:170px;overflow:visible}
+#plan .niv{display:flex;justify-content:space-between;gap:8px;font-size:12px;opacity:.8;margin-bottom:6px}
+#plan .mur{fill:var(--encre);opacity:.78}
+#plan .pce{fill:var(--encre);opacity:.06;transition:opacity .3s}
+#plan .pce.ici{fill:var(--terre);opacity:.3}
+#plan .nomM{fill:var(--encre);opacity:.7;font-size:2.4px;text-anchor:middle}
+#plan .nom{fill:var(--encre);opacity:.6;font-size:.62px;text-anchor:middle}
+#plan .masse{fill:var(--encre);opacity:.12}#plan .bois{fill:#b07a52;opacity:.45}#plan .eau{fill:#6fa3b6;opacity:.7}#plan .maison{fill:var(--encre);opacity:.7}
+#plan .cone{fill:var(--terre);opacity:.38}#plan .oeil{fill:var(--terre);stroke:#fff}
+#plan .hors{font-size:13px;opacity:.75;padding:10px 0 4px;text-align:center}
+@media(max-width:700px){#plan{width:min(200px,46vw);bottom:86px}#plan .nomM{fill:var(--encre);opacity:.7;font-size:2.4px;text-anchor:middle}
+#plan .nom{display:none}}
+#sommaire{position:absolute;z-index:2;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+#sommaire li{display:flex;justify-content:flex-end}
+#sommaire button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;gap:10px;height:22px;color:#fff;font-size:13px}
+#sommaire span{opacity:0;transform:translateX(6px);transition:opacity .2s,transform .2s;text-shadow:0 1px 6px rgba(0,0,0,.6);white-space:nowrap}
+#sommaire i{display:block;width:14px;height:2px;border-radius:2px;background:rgba(255,255,255,.5);transition:width .25s,background .25s}
+#sommaire button:hover span,#sommaire button:focus-visible span{opacity:1;transform:none}
+#sommaire button.ici i{width:26px;background:#e9a58c}
+#sommaire button:focus-visible i{outline:2px solid #fff;outline-offset:3px}
+#indice{position:absolute;z-index:2;left:50%;bottom:24px;transform:translateX(-50%);color:#fff;font-size:13px;text-shadow:0 1px 6px rgba(0,0,0,.6);transition:opacity .4s;pointer-events:none}
+#indice::after{content:"";display:block;width:1px;height:22px;margin:8px auto 0;background:#fff;opacity:.8;animation:glisse 1.8s ease-in-out infinite}
+@keyframes glisse{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+#charge{position:fixed;inset:0;display:grid;place-items:center;background:#1d1815;color:#f1e8de;z-index:5;transition:opacity .6s}
+#charge b{display:block;font:500 26px Fraunces,Georgia,serif;margin-bottom:8px;text-align:center}
+@media(max-width:700px){#titre h1{font-size:18px}#titre p{display:none}#piece h2{font-size:20px}#sommaire{right:8px}#sommaire span{display:none}}
+@media (prefers-reduced-motion:reduce){#indice::after{animation:none}}
+</style>
+</head>
+<body>
+<div id="charge"><div><b>Villa D</b>Chargement…</div></div>
+<div id="piste">
+  <div id="ecran">
+    <div id="vues"></div>
+    <div class="carte" id="titre"><h1>Villa D</h1><p>Cerro, São Brás de Alportel</p></div>
+    <div class="carte" id="piece"><small></small><h2></h2></div>
+    <div class="carte" id="plan" aria-label="Plan : où la photo a été prise"><div class="niv"><span id="niv"></span><span id="approx"></span></div><div id="dessin"></div></div>
+    <ul id="sommaire" aria-label="Sommaire de la balade"></ul>
+    <div id="indice">Faites défiler pour avancer</div>
+  </div>
+</div>
+<script>
+{
+// --- Langue (pt / fr / en), passée par l'adresse : ?lang=pt ---
+const LANGUE = (new URLSearchParams(location.search).get("lang") || "fr").slice(0, 2);
+const TXT = {
+  pt: {"Vue aérienne":"Vista aérea","L'arrivée":"A chegada","La façade côté rue":"A fachada do lado da rua","Le jardin":"O jardim","La façade côté jardin":"A fachada do lado do jardim","La piscine à débordement":"A piscina de transbordo","La cuisine":"A cozinha","La salle à manger":"A sala de jantar","Le séjour":"A sala de estar","La suite parentale":"A suíte principal","Le dressing":"O closet","La salle de bain de la suite":"A casa de banho da suíte","La chambre 2":"O quarto 2","Chambre 1, version bureau":"Quarto 1, versão escritório","Chambre 1, version salle de sport":"Quarto 1, versão ginásio","variante":"variante",
+    "Niveau jardin":"Piso jardim","Niveau entrée":"Piso de entrada","Plan de masse":"Planta de implantação","position approximative":"posição aproximada","Pièce non représentée sur le plan de la villa D":"Divisão não representada na planta da moradia D","Faites défiler pour avancer":"Deslize para avançar","Chargement…":"A carregar…","Villa D":"Moradia D","Villa C":"Moradia C","Piscine":"Piscina",
+    "Garage":"Garagem","Local technique":"Zona técnica","Chambre 1":"Quarto 1","Chambre 2":"Quarto 2","Sas":"Antecâmara","Salle d'eau":"Casa de banho","Buanderie":"Lavandaria","Hall":"Hall","Salle de bain":"Casa de banho","Suite":"Suíte","Dressing":"Closet","Séjour":"Sala","Cuisine":"Cozinha","Cellier":"Despensa","WC":"WC","Sommaire de la balade":"Índice do passeio"},
+  en: {"Vue aérienne":"Aerial view","L'arrivée":"Arrival","La façade côté rue":"Street-side façade","Le jardin":"The garden","La façade côté jardin":"Garden-side façade","La piscine à débordement":"The infinity pool","La cuisine":"The kitchen","La salle à manger":"The dining room","Le séjour":"The living room","La suite parentale":"The master suite","Le dressing":"The walk-in wardrobe","La salle de bain de la suite":"The suite bathroom","La chambre 2":"Bedroom 2","Chambre 1, version bureau":"Bedroom 1, as a study","Chambre 1, version salle de sport":"Bedroom 1, as a gym",
+    "Niveau jardin":"Garden level","Niveau entrée":"Entrance level","Plan de masse":"Site plan","position approximative":"approximate position","Pièce non représentée sur le plan de la villa D":"Room not shown on the villa D plan","Faites défiler pour avancer":"Scroll to move forward","Chargement…":"Loading…","Villa D":"Villa D","Villa C":"Villa C","Piscine":"Pool",
+    "Garage":"Garage","Local technique":"Plant room","Chambre 1":"Bedroom 1","Chambre 2":"Bedroom 2","Sas":"Lobby","Salle d'eau":"Shower room","Buanderie":"Laundry","Hall":"Hall","Salle de bain":"Bathroom","Suite":"Suite","Dressing":"Wardrobe","Séjour":"Living room","Cuisine":"Kitchen","Cellier":"Pantry","WC":"WC","Sommaire de la balade":"Tour contents"}
+};
+const tr = x => (TXT[LANGUE] && TXT[LANGUE][x]) || x;
+document.documentElement.lang = LANGUE;
+// fx, fy : point vers lequel la caméra avance dans chaque photo (0 à 1) ; r : rapport largeur / hauteur
+const PHOTOS = [
+  {t:"Vue aérienne", fx:.47, fy:.42, r:1.79}, {t:"L'arrivée", fx:.5, fy:.42, r:1.79},
+  {t:"La façade côté rue", fx:.42, fy:.42, r:1.79}, {t:"Le jardin", fx:.62, fy:.42, r:1.79},
+  {t:"La façade côté jardin", fx:.45, fy:.62, r:1.79}, {t:"La piscine à débordement", fx:.52, fy:.52, r:1.79},
+  {t:"La cuisine", fx:.6, fy:.5, r:1.49}, {t:"La salle à manger", fx:.5, fy:.45, r:1.79},
+  {t:"Le séjour", fx:.52, fy:.45, r:1.49}, {t:"La suite parentale", fx:.5, fy:.55, r:1.49},
+  {t:"Le dressing", fx:.5, fy:.45, r:.75}, {t:"La salle de bain de la suite", fx:.42, fy:.62, r:.75},
+  {t:"La chambre 2", fx:.42, fy:.55, r:1.49}, {t:"Chambre 1, version bureau", fx:.66, fy:.5, r:1.49},
+  {t:"Chambre 1, version salle de sport", fx:.5, fy:.52, r:1.49},
+];
+PHOTOS.forEach(p => p.t = tr(p.t));
+const N = PHOTOS.length, T = 0.62;   // T : part de chaque étape passée sur une seule photo avant le fondu vers la suivante
+const piste = document.getElementById("piste"), vues = document.getElementById("vues");
+piste.style.height = (N * 115) + "vh";
+const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const grand = () => { const px = Math.max(innerWidth, innerHeight * 1.6) * Math.min(devicePixelRatio, 2); return px > 2900 ? "4k/" : px > 2000 ? "25/" : "2k/"; };
+const nom = i => String(i + 1).padStart(2, "0") + ".jpg";
+const calques = PHOTOS.map((p, i) => {
+  const v = document.createElement("div"); v.className = "vue";
+  const fond = new Image(); fond.className = "fond"; fond.alt = "";
+  const im = new Image(); im.className = "photo"; im.alt = p.t; im.decoding = "async";
+  im.style.transformOrigin = `${p.fx * 100}% ${p.fy * 100}%`;
+  v.append(fond, im); vues.appendChild(v); return {v, im, fond, p};
+});
+function mettreFormat(){ const r = innerWidth / innerHeight;
+  for (const c of calques) { const contenu = c.p.r / r < 0.72; c.v.classList.toggle("contenu", contenu); c.fond.hidden = !contenu; } }
+// chargement : les trois premières d'abord, puis le reste dans l'ordre
+let pretes = 0;
+function charger(i){ const c = calques[i]; c.im.src = grand() + nom(i); if (c.p.r < 1) c.fond.src = "flou/" + nom(i);
+  const pret = im => new Promise(ok => { const fin = () => { const d = im.decode ? im.decode().catch(() => {}) : null;
+      Promise.race([d, new Promise(r => setTimeout(r, 1500))]).then(ok); };
+    if (im.complete && im.naturalWidth) fin(); else { im.onload = fin; im.onerror = ok; } });
+  return Promise.all([c.im, ...(c.p.r < 1 ? [c.fond] : [])].map(pret)).then(() => { c.prete = true; if (typeof dessiner === "function") dessiner(courant); }); }
+(async () => {
+  await Promise.all([0, 1, 2].map(charger));
+  const ch = document.getElementById("charge"); ch.style.opacity = 0; setTimeout(() => ch.remove(), 700);
+  for (let i = 3; i < N; i++) await charger(i);
+})();
+// sommaire
+const som = document.getElementById("sommaire");
+const btns = PHOTOS.map((p, i) => { const li = document.createElement("li"), b = document.createElement("button");
+  b.innerHTML = `<span></span><i></i>`; b.querySelector("span").textContent = p.t; b.setAttribute("aria-label", p.t);
+  b.addEventListener("click", () => aller(i)); li.appendChild(b); som.appendChild(li); return b; });
+function maxScroll(){ return document.documentElement.scrollHeight - innerHeight; }
+function aller(i){ scrollTo({top: maxScroll() * i / (N - 1), behavior: reduit ? "auto" : "smooth"}); }
+addEventListener("keydown", e => { const k = {ArrowDown:1, PageDown:1, ArrowRight:1, ArrowUp:-1, PageUp:-1, ArrowLeft:-1}[e.key];
+  if (!k) return; e.preventDefault(); aller(Math.max(0, Math.min(N - 1, Math.round(cible) + k))); });
+
+// plan : où chaque photo a été prise
+const PLAN = {"niveaux":{"P0":{"murs":[[[0.0,6.88],[19.92,6.88],[19.92,4.8],[21.59,4.8],[21.6,0.0],[0.0,0.0],[0.0,6.88]],[[21.27,1.05],[21.27,1.05],[21.27,4.48],[19.7,4.48],[19.7,0.32],[21.27,0.32],[21.27,1.05]],[[19.6,0.32],[19.6,6.56],[14.19,6.56],[14.19,6.26],[13.78,6.26],[13.78,4.42],[13.18,4.42],[13.18,0.32],[19.6,0.32]],[[13.08,1.52],[13.07,4.52],[13.68,4.52],[13.68,6.56],[10.8,6.56],[10.8,1.52],[13.08,1.52]],[[13.08,1.42],[10.8,1.42],[10.8,0.32],[13.08,0.32],[13.08,1.42]],[[10.72,2.82],[10.72,6.56],[5.82,6.56],[5.82,2.82],[10.72,2.82]],[[5.82,0.32],[10.72,0.32],[10.72,2.72],[5.82,2.72],[5.82,0.32]],[[5.72,2.82],[5.72,4.46],[3.52,4.46],[3.52,2.82],[5.72,2.82]],[[5.72,4.56],[5.72,6.56],[3.52,6.56],[3.52,4.56],[5.72,4.56]],[[3.42,6.56],[0.32,6.56],[0.32,1.52],[5.71,1.52],[5.71,2.72],[3.42,2.72],[3.42,6.56]],[[0.32,1.42],[0.32,0.32],[5.55,0.32],[5.55,1.42],[0.32,1.42]]],"pieces":[{"nom":"Garage","poly":[[14.19,6.26],[14.19,6.56],[19.6,6.56],[19.6,0.32],[13.18,0.32],[13.18,4.42],[13.78,4.42],[13.78,6.26],[14.19,6.26]]},{"nom":"Local technique","poly":[[19.7,4.48],[21.27,4.48],[21.27,1.05],[21.27,1.05],[21.27,0.32],[19.7,0.32],[19.7,4.48]]},{"nom":"Chambre 1","poly":[[0.32,1.52],[0.32,6.56],[3.42,6.56],[3.42,2.72],[5.71,2.72],[5.71,1.52],[3.24,1.52],[0.32,1.52]]},{"nom":"Sas","poly":[[10.8,0.33],[10.8,1.42],[13.08,1.42],[13.08,0.33],[10.8,0.33]]},{"nom":"Chambre 2","poly":[[5.82,4.66],[5.82,6.56],[10.72,6.56],[10.72,2.82],[5.82,2.82],[5.82,4.66]]},{"nom":"Salle d'eau","poly":[[3.52,4.56],[3.52,6.56],[5.72,6.56],[5.72,4.56],[3.52,4.56]]},{"nom":"Buanderie","poly":[[13.68,6.56],[13.68,4.52],[13.07,4.52],[13.08,1.52],[10.8,1.52],[10.8,6.56],[13.68,6.56]]},{"nom":"Hall","poly":[[5.82,2.72],[10.72,2.72],[10.72,0.32],[5.82,0.32],[5.82,1.42],[5.82,2.72]]},{"nom":"Salle d'eau","poly":[[3.52,2.82],[3.52,4.46],[5.72,4.46],[5.72,2.82],[3.52,2.82]]}]},"P-1":{"murs":[[[-0.0,4.8],[2.48,4.8],[2.48,6.88],[19.92,6.88],[19.92,4.8],[21.59,4.8],[21.59,0.0],[-0.0,-0.0],[-0.0,4.8]],[[21.27,4.48],[19.7,4.48],[19.7,0.32],[21.27,0.32],[21.27,4.48]],[[0.32,0.32],[3.6,0.32],[3.6,0.33],[5.37,0.32],[5.36,1.43],[3.34,1.43],[3.34,1.42],[2.1,1.42],[2.1,1.52],[2.8,1.52],[2.8,1.52],[5.42,1.52],[5.8,1.52],[8.8,1.53],[8.8,0.32],[14.3,0.32],[14.3,0.32],[15.8,0.32],[15.8,0.33],[15.8,0.33],[15.8,2.82],[19.6,2.82],[19.6,6.56],[14.3,6.56],[14.3,2.57],[14.19,2.57],[14.2,6.56],[5.8,6.56],[2.8,6.56],[2.8,2.62],[2.7,2.62],[2.7,4.48],[0.32,4.48],[0.32,1.52],[1.42,1.52],[1.42,1.42],[0.32,1.42],[0.32,0.32]],[[15.82,0.33],[19.6,0.32],[19.6,2.72],[15.9,2.72],[15.9,0.33],[15.82,0.33]],[[5.46,1.42],[5.47,0.32],[8.7,0.33],[8.7,1.43],[5.46,1.42]]],"pieces":[{"nom":"Salle de bain","poly":[[19.7,0.32],[19.7,4.48],[21.27,4.48],[21.27,1.36],[21.27,0.32],[19.7,0.32]]},{"nom":"Suite","poly":[[14.3,0.33],[14.3,6.56],[15.47,6.56],[19.6,6.56],[19.6,2.82],[15.8,2.82],[15.8,0.33],[14.3,0.33]]},{"nom":"Dressing","poly":[[15.9,0.33],[15.9,2.72],[19.6,2.72],[19.59,0.32],[15.82,0.33],[15.9,0.33]]},{"nom":"Hall","poly":[[0.32,4.48],[1.45,4.48],[2.7,4.48],[2.7,2.62],[2.8,2.62],[2.8,1.52],[2.1,1.52],[2.1,1.42],[1.42,1.42],[1.42,1.52],[0.32,1.52],[0.32,4.48]]},{"nom":"Séjour","poly":[[5.8,1.52],[5.8,6.56],[14.2,6.56],[14.19,2.57],[14.29,2.57],[14.3,0.32],[8.8,0.32],[8.8,1.52],[5.8,1.52]]},{"nom":"Cuisine","poly":[[2.8,6.56],[5.8,6.56],[5.8,1.52],[5.44,1.52],[5.44,1.52],[2.8,1.52],[2.8,2.62],[2.8,6.56]]},{"nom":"Cellier","poly":[[5.36,1.43],[5.37,0.32],[3.62,0.33],[3.34,1.43],[5.36,1.43]]},{"nom":"WC","poly":[[8.7,1.43],[8.7,0.33],[5.47,0.32],[5.46,1.42],[8.7,1.43]]}]}},"masse":{"vert_D":[[1.5,1.82],[20.8,1.82],[20.8,4.18],[19.71,4.18],[19.11,4.18],[19.11,6.58],[1.5,6.58],[1.5,1.82]],"terrasse_D":[[3.4,8.4],[18.49,8.41],[18.49,11.38],[3.4,11.38],[3.4,8.4]],"piscine_D":[[18.27,11.32],[18.27,14.6],[6.68,14.6],[6.68,11.32],[18.27,11.32]],"vert_C":[[22.43,0.58],[31.32,0.58],[31.32,-9.5],[37.75,-9.5],[37.75,6.59],[22.43,6.59],[22.43,0.58]],"D":[[0.0,0.0],[-0.0,4.8],[2.48,4.8],[2.48,6.88],[19.92,6.88],[19.92,4.8],[21.59,4.8],[21.59,0.0],[0.0,0.0]]},"vues":[{"niveau":"masse","pos":[6.89,40.69],"vise":[6.94,20.69],"piece":null,"approx":false},{"niveau":"masse","pos":[16.5,-9.0],"vise":[16.5,0.0],"piece":null,"approx":true},{"niveau":"masse","pos":[-9.0,3.0],"vise":[0.0,3.4],"piece":null,"approx":true},{"niveau":"masse","pos":[-7.0,16.0],"vise":[5.0,6.0],"piece":null,"approx":true},{"niveau":"masse","pos":[1.68,20.31],"vise":[10.27,2.25],"piece":null,"approx":false},{"niveau":"masse","pos":[18.23,19.04],"vise":[9.29,1.16],"piece":null,"approx":false},{"niveau":"P-1","pos":[3.47,1.8],"vise":[12.5,4.8],"piece":"Cuisine","approx":false},{"niveau":"P-1","pos":[9.75,2.6],"vise":[1.0,5.6],"piece":"Séjour","approx":false},{"niveau":"P-1","pos":[14.12,2.6],"vise":[4.5,6.0],"piece":"Séjour","approx":false},{"niveau":"P-1","pos":[15.0,6.0],"vise":[17.7,3.2],"piece":"Suite","approx":true},{"niveau":"P-1","pos":[16.4,1.52],"vise":[19.6,1.52],"piece":"Dressing","approx":false},{"niveau":"P-1","pos":[20.1,2.2],"vise":[20.8,4.3],"piece":"Salle de bain","approx":true},{"niveau":"P0","pos":[6.4,3.3],"vise":[10.4,5.2],"piece":"Chambre 2","approx":true},{"niveau":"P0","pos":[4.8,2.1],"vise":[1.2,5.4],"piece":"Chambre 1","approx":true},{"niveau":"P0","pos":[4.8,2.1],"vise":[1.2,5.4],"piece":"Chambre 1","approx":true}]};
+const NIVEAUX = {"P-1": "Niveau jardin", "P0": "Niveau entrée", "masse": "Plan de masse"};
+const chemin = pts => "M" + pts.map(p => p.join(" ")).join("L") + "Z";
+function dessinPlan(k){
+  const v = PLAN.vues[k], d = document.getElementById("dessin");
+  document.getElementById("niv").textContent = v.niveau ? tr(NIVEAUX[v.niveau]) : tr("Villa D");
+  document.getElementById("approx").textContent = v.approx ? tr("position approximative") : "";
+  if (!v.niveau) { d.innerHTML = '<div class="hors">' + tr("Pièce non représentée sur le plan de la villa D") + '</div>'; return; }
+  let fond, vb, R, ep;
+  if (v.niveau === "masse") { const m = PLAN.masse; vb = "-12 -13 54 37"; R = 6; ep = .45;
+    fond = `<path class="masse" d="${chemin(m.vert_C)}"/><path class="bois" d="${chemin(m.terrasse_D)}"/><path class="eau" d="${chemin(m.piscine_D)}"/><path class="maison" d="${chemin(m.D)}"/><text class="nomM" x="10.8" y="-1.4">${tr("Villa D")}</text><text class="nomM" x="32" y="11">${tr("Villa C")}</text><text class="nomM" x="12.5" y="17.6">${tr("Piscine")}</text>`; }
+  else { const n = PLAN.niveaux[v.niveau]; vb = "-0.6 -0.6 22.8 8.2"; R = 2.2; ep = .16;
+    const boite = p => { const xs = p.poly.map(q => q[0]), ys = p.poly.map(q => q[1]); return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]; };
+    fond = n.pieces.map(p => `<path class="pce${p.nom === v.piece ? " ici" : ""}" d="${chemin(p.poly)}"/>`).join("")
+      + `<path class="mur" fill-rule="evenodd" d="${n.murs.map(chemin).join("")}"/>`
+      + n.pieces.map(p => { const [x0, x1, y0, y1] = boite(p); if (x1 - x0 < 2.5 || y1 - y0 < 1.5) return "";
+        return `<text class="nom" x="${((x0 + x1) / 2).toFixed(2)}" y="${((y0 + y1) / 2 + .2).toFixed(2)}" data-nom="${p.nom.replace(/"/g, "")}"></text>`; }).join(""); }
+  const ang = Math.atan2(v.vise[1] - v.pos[1], v.vise[0] - v.pos[0]), w = .5;
+  const [vx, vy, vw, vh] = vb.split(" ").map(Number), m = ep * 3;   // une prise de vue lointaine est posée au bord du plan
+  const a = Math.max(vx + m, Math.min(vx + vw - m, v.pos[0])), b = Math.max(vy + m, Math.min(vy + vh - m, v.pos[1]));
+  const x1 = a + R * Math.cos(ang - w), y1 = b + R * Math.sin(ang - w), x2 = a + R * Math.cos(ang + w), y2 = b + R * Math.sin(ang + w);
+  d.innerHTML = `<svg viewBox="${vb}" role="img" aria-label="Position de prise de vue">${fond}
+    <path class="cone" d="M${a} ${b}L${x1.toFixed(2)} ${y1.toFixed(2)}A${R} ${R} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}Z"/>
+    <circle class="oeil" cx="${a}" cy="${b}" r="${(ep * 2.2).toFixed(2)}" stroke-width="${(ep * .7).toFixed(2)}"/></svg>`;
+  d.querySelectorAll("text.nom").forEach(t => t.textContent = tr(t.dataset.nom));
+}
+// animation pilotée par le scroll
+let cible = 0, courant = 0, iciTitre = -1;
+const lisse = x => x * x * (3 - 2 * x), borne = x => Math.max(0, Math.min(1, x));
+function lire(){ const m = maxScroll(); cible = m > 0 ? scrollY / m * (N - 1) : 0; }
+addEventListener("scroll", lire, {passive:true});
+addEventListener("resize", () => { mettreFormat(); lire(); });
+const piece = document.getElementById("piece"), indice = document.getElementById("indice");
+indice.textContent = tr("Faites défiler pour avancer"); som.setAttribute("aria-label", tr("Sommaire de la balade"));
+document.querySelector("#charge div").lastChild.textContent = tr("Chargement…"); document.querySelector("#titre h1").textContent = tr("Villa D");
+function dessiner(p){
+  for (let i = 0; i < N; i++) {
+    const c = calques[i], debut = i === 0 ? 0 : i - 1 + T, fin = i + 1;
+    if (p < debut - 0.01 || p > fin + 0.01) { if (c.vis) { c.v.style.visibility = "hidden"; c.vis = false; } continue; }
+    if (!c.prete) continue;
+    const entree = i === 0 ? 1 : lisse(borne((p - debut) / (1 - T)));          // fondu d'arrivée
+    const vie = borne((p - (i === 0 ? -1 + T : debut)) / (fin - (i - 1 + T)));  // avance lente sur toute la présence
+    const sortie = lisse(borne((p - (i + T)) / (1 - T)));                       // on « passe à travers » en partant
+    const s = reduit ? 1 : 1.03 + 0.13 * vie + 0.12 * sortie * sortie;
+    if (!c.vis) { c.v.style.visibility = "visible"; c.v.style.zIndex = i; c.vis = true; }
+    const o = entree.toFixed(3), tf = `scale(${s.toFixed(4)})`;          // on n'écrit que ce qui change
+    if (o !== c.o) { c.v.style.opacity = o; c.o = o; }
+    if (tf !== c.tf) { c.im.style.transform = tf; c.tf = tf; }
+  }
+  const k = Math.min(N - 1, Math.round(p - (T - 0.5)));
+  if (k !== iciTitre) { iciTitre = k; piece.classList.add("cache");
+    setTimeout(() => { if (iciTitre !== k) return; piece.querySelector("small").textContent = `${String(k + 1).padStart(2, "0")} / ${N}`;
+      piece.querySelector("h2").textContent = PHOTOS[k].t; piece.classList.remove("cache"); }, 220);
+    btns.forEach((b, j) => b.classList.toggle("ici", j === k)); dessinPlan(k); }
+  const io = p > 0.08 ? "0" : "1"; if (io !== indice.dataset.o) { indice.style.opacity = io; indice.dataset.o = io; }
+}
+mettreFormat(); lire(); courant = cible;
+(function boucle(){
+  const d = cible - courant; courant = Math.abs(d) < 1e-4 || reduit ? cible : courant + d * 0.11;
+  dessiner(courant); requestAnimationFrame(boucle);
+})();
+}
+</script>
+</body>
+</html>

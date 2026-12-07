@@ -8,6 +8,16 @@ const tactile = matchMedia('(pointer: coarse)').matches
 
 export async function initVisite(cadre) {
   const demo = new URLSearchParams(location.search).has('demo')
+  // Visite 360° (panoramas rendus) : prioritaire quand elle est là
+  try {
+    const r = await fetch('visite360/index.html', { method: 'HEAD', cache: 'no-cache' })
+    if (r.ok) {
+      cadre.innerHTML = `<iframe src="./visite360/index.html" title="Visite 360°" allow="fullscreen" loading="lazy"></iframe>
+        <a class="visite-plein" href="./visite360/index.html" target="_blank" rel="noopener">⤢</a>`
+      cadre.classList.add('pret', 'v360')
+      return
+    }
+  } catch {}
   let points
   try {
     const r = await fetch('modele/points_de_vue.json', { cache: 'no-cache' })

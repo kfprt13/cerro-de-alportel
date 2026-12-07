@@ -3,103 +3,231 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cerro de Alportel · Quatre villas en Algarve</title>
+  <title>Cerro de Alportel · Quatre villas à reprendre en Algarve</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Quatre villas contemporaines à Cerro de Alportel, São Brás de Alportel, dans l'arrière-pays de l'Algarve.">
+  <meta name="description" content="Quatre villas à Cerro de Alportel, São Brás de Alportel (Algarve) : deux villas au stade du gros œuvre, deux à construire. Un projet à reprendre.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./src/style.css">
 </head>
-<body>
+<body class="sur-hero">
   <header class="nav">
-    <a class="marque" href="#haut">Cerro de Alportel</a>
-    <nav>
-      <a href="#projet">Le projet</a>
-      <a href="#villas">Les villas</a>
-      <a href="#visite">Visite 3D</a>
-      <a href="#situation">Situation</a>
+    <a class="marque" href="#accueil">Cerro de Alportel</a>
+    <nav data-t-attr="aria-label:nav.aria" aria-label="Onglets du site">
+      <a href="#accueil" data-page="accueil" data-t="nav.accueil">Accueil</a>
+      <a href="#projet" data-page="projet" data-t="nav.projet">Le projet</a>
+      <a href="#avancement" data-page="avancement" data-t="nav.avancement">L'avancement</a>
+      <a href="#visite" data-page="visite" data-t="nav.visite">Visite 3D</a>
+      <a href="#contact" class="nav-contact" data-t="nav.contact">Contact</a>
     </nav>
+    <div class="langues" role="group" aria-label="Langue · Língua · Language">
+      <button data-langue="pt" lang="pt">PT</button><button data-langue="fr" lang="fr">FR</button><button data-langue="en" lang="en">EN</button>
+    </div>
   </header>
 
-  <main id="haut">
-    <section class="hero">
-      <img src="./photos/06.jpg" alt="La villa D et sa piscine à débordement en fin de journée" fetchpriority="high">
-      <div class="hero-texte">
-        <p class="sur-titre">São Brás de Alportel · Algarve</p>
-        <h1>Quatre villas entre les oliviers</h1>
-        <p class="chapo">Des maisons contemporaines posées sur la colline de Cerro, face au couchant et aux collines de l'arrière-pays.</p>
-      </div>
-    </section>
-
-    <section id="projet" class="bloc projet">
-      <h2>Le projet</h2>
-      <div class="deux-col">
-        <div>
-          <p>Quatre villas, A, B, C et D, sur un terrain de 3 857 m² en pente douce, au lieu-dit Cerro de Alportel, au nord de São Brás de Alportel. Deux bâtiments de deux maisons, chacune avec son entrée, son jardin, sa terrasse et sa piscine privée.</p>
-          <p class="secondaire">Les maisons sont implantées pour suivre la pente : chaque niveau donne directement sur l'extérieur, et toutes les pièces de vie s'ouvrent au sud-ouest, vers le jardin, les oliviers et les collines.</p>
+  <main>
+    <!-- ACCUEIL : la vue globale, le descriptif, la carte, le film -->
+    <div class="page" id="page-accueil" data-page="accueil">
+      <section class="hero">
+        <img src="./photos/E04.jpg" alt="Les quatre villas vues du ciel, projet terminé" data-t-attr="alt:hero.alt">
+        <div class="hero-texte">
+          <p class="sur-titre" data-t="hero.sur">São Brás de Alportel · Algarve</p>
+          <h1 data-t="hero.titre">Quatre villas sur la colline de Cerro</h1>
+          <p class="chapo" data-t="hero.chapo">Deux bâtiments, quatre villas avec piscine privée, entre chênes-lièges et oliviers. Un projet à reprendre : le gros œuvre des deux premières villas est terminé.</p>
+          <div class="hero-actions">
+            <a class="bouton" href="#projet" data-t="hero.b1">Découvrir le projet</a>
+            <a class="bouton clair" href="#avancement" data-t="hero.b2">Voir l'avancement</a>
+          </div>
         </div>
-        <dl class="chiffres">
-          <div><dt>4</dt><dd>villas, chacune avec piscine privée</dd></div>
-          <div><dt>3 857 m²</dt><dd>de terrain, en deux parcelles</dd></div>
-          <div><dt>Sud-ouest</dt><dd>pièces de vie tournées vers le couchant</dd></div>
-        </dl>
-      </div>
-      <div class="galerie galerie-ensemble" id="galerie-ensemble"></div>
-    </section>
+        <p class="mention-hero" data-t="mention.ia1">Image générée avec assistance IA d'après le projet de l'architecte, non contractuelle.</p>
+      </section>
 
-    <section id="villas" class="bloc villas">
-      <div class="entete-section">
-        <h2>Les villas</h2>
+      <section class="bloc projet">
+        <h2 data-t="projet.titre">Le projet</h2>
+        <div class="deux-col">
+          <div>
+            <p data-t="projet.p1">Quatre villas contemporaines conçues par l'agence Arkkia, sur un terrain de 3 857 m² en pente douce, au nord de São Brás de Alportel. Deux bâtiments de deux villas, chacune avec son entrée, son jardin et sa piscine privée.</p>
+            <p class="secondaire" data-t="projet.p2">Le premier bâtiment (villas C et D) est sorti de terre : fondations, murs, planchers et toitures sont faits. Le second (villas A et B) reste à construire. Le projet s'adresse à un investisseur ou à un constructeur prêt à reprendre le chantier et à le mener jusqu'aux finitions.</p>
+          </div>
+          <dl class="chiffres">
+            <div><dt>4</dt><dd data-t="chiffre.1">villas avec piscine privée, en deux bâtiments</dd></div>
+            <div><dt>2</dt><dd data-t="chiffre.2">villas au stade du gros œuvre achevé</dd></div>
+            <div><dt>2</dt><dd data-t="chiffre.3">villas à construire, sur le même projet</dd></div>
+            <div><dt>3 857 m²</dt><dd data-t="chiffre.4">de terrain, en deux parcelles</dd></div>
+            <div><dt data-t="chiffre.5t">Licences</dt><dd data-t="chiffre.5">de construction délivrées et renouvelées <em class="a-confirmer">(dates à confirmer)</em></dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="situation" class="bloc situation">
+        <div class="situation-grille">
+          <div>
+            <h2 data-t="situation.titre">Où se trouve le projet</h2>
+            <p data-t="situation.p">Sur la colline de Cerro, au nord de São Brás de Alportel : un paysage de chênes-lièges et d'oliveraies, au calme, à 25 minutes de l'aéroport de Faro et des plages.</p>
+            <ul class="distances">
+              <li><span>São Brás de Alportel</span><span>5 min</span></li>
+              <li><span>Faro</span><span>20 min</span></li>
+              <li><span data-t="dist.aeroport">Aéroport de Faro</span><span>25 min</span></li>
+              <li><span data-t="dist.plages">Plages de la côte</span><span>25 min</span></li>
+            </ul>
+            <a class="lien-carte" href="https://www.openstreetmap.org/?mlat=37.16879&amp;mlon=-7.91583#map=12/37.12/-7.92" target="_blank" rel="noopener" data-t="situation.lien">Ouvrir la carte ↗</a>
+          </div>
+          <a class="carte-cadre" href="https://www.openstreetmap.org/?mlat=37.16879&amp;mlon=-7.91583#map=12/37.10/-7.92" target="_blank" rel="noopener">
+            <img src="./carte/situation_mini.jpg" srcset="./carte/situation_mini.jpg 900w, ./carte/situation.jpg 1800w" sizes="(max-width: 900px) 100vw, 50vw" width="1800" height="1942" loading="lazy" alt="Carte : de l'aéroport de Faro à Cerro de Alportel, 25 min" data-t-attr="alt:carte.alt">
+          </a>
+        </div>
+      </section>
+
+      <section class="bloc film">
+        <div class="entete-section">
+          <h2 data-t="film.titre">Le film du projet</h2>
+          <p data-t="film.p">De l'aéroport de Faro à la colline de Cerro, en 25 minutes. Images générées avec assistance IA, non contractuelles.</p>
+        </div>
+        <video src="./video/film.mp4" data-t-attr="src:film.src;poster:film.affiche" poster="./video/film_affiche.jpg" controls preload="none" playsinline aria-label="Film"></video>
+      </section>
+
+      <section class="bloc suite">
+        <a class="carte-page" href="#projet"><img src="./photos/E09_mini.jpg" alt="" loading="lazy"><span><strong data-t="suite.1t">Le projet fini</strong><span data-t="suite.1">Les quatre villas en détail</span></span></a>
+        <a class="carte-page" href="#avancement"><img src="./chantier/c32_mini.jpg" alt="" loading="lazy"><span><strong data-t="suite.2t">L'avancement</strong><span data-t="suite.2">Ce qui est fait, ce qui reste à faire</span></span></a>
+        <a class="carte-page" href="#visite"><img src="./photos/09_mini.jpg" alt="" loading="lazy"><span><strong data-t="suite.3t">Visite 3D</strong><span data-t="suite.3">Se promener dans la villa D</span></span></a>
+      </section>
+    </div>
+
+    <!-- LE PROJET FINI : image globale, puis A B C D, puis la villa en carrousel -->
+    <div class="page" id="page-projet" data-page="projet" hidden>
+      <section class="bandeau">
+        <img src="./photos/E04.jpg" alt="">
+        <div class="bandeau-texte">
+          <h2 data-t="fini.titre">Le projet fini</h2>
+          <p data-t="fini.intro">Ce que deviendront les quatre villas, d'après le projet de l'architecte. Images générées avec assistance IA, non contractuelles.</p>
+        </div>
+      </section>
+      <section id="villas" class="bloc villas">
+        <p class="choisir" data-t="fini.choisir">Choisissez une villa</p>
         <div class="onglets" role="tablist" id="onglets"></div>
-      </div>
-      <div class="villa" id="villa">
-        <div class="villa-texte">
-          <h3 id="villa-nom"></h3>
-          <p id="villa-resume"></p>
-          <dl class="fiche" id="villa-fiche"></dl>
-          <p class="statut" id="villa-statut"></p>
+        <div class="villa" id="villa">
+          <div class="carrousel" id="carrousel">
+            <div class="carrousel-piste"></div>
+            <button class="carrousel-prec" data-t-attr="aria-label:carrousel.prec" aria-label="Photo précédente">‹</button>
+            <button class="carrousel-suiv" data-t-attr="aria-label:carrousel.suiv" aria-label="Photo suivante">›</button>
+            <p class="carrousel-legende"></p>
+            <div class="carrousel-points"></div>
+          </div>
+          <div class="villa-texte">
+            <p class="etat" id="villa-etat"></p>
+            <h3 id="villa-nom"></h3>
+            <p id="villa-resume"></p>
+            <dl class="fiche" id="villa-fiche"></dl>
+            <p class="statut" id="villa-statut"></p>
+          </div>
         </div>
-        <div class="galerie" id="galerie"></div>
-      </div>
-    </section>
+      </section>
+    </div>
 
-    <section id="visite" class="bloc visite">
-      <h2>Visite 3D</h2>
-      <p>Bientôt : une visite libre des villas, pièce par pièce, sur ordinateur et sur téléphone.</p>
-      <div class="visite-cadre" id="visite-3d"><span>En préparation</span></div>
-    </section>
+    <!-- L'AVANCEMENT : ce qui est fait, ce qui reste à faire, le chantier -->
+    <div class="page" id="page-avancement" data-page="avancement" hidden>
+      <section class="bloc avancement">
+        <div class="entete-section">
+          <h2 data-t="av.titre">L'avancement</h2>
+          <p data-t="av.intro">Le bâtiment des villas C et D : ce qui est fait, où en est le chantier aujourd'hui, et ce qu'il reste à faire.</p>
+        </div>
 
-    <section id="situation" class="bloc situation">
-      <h2>Situation</h2>
+        <div class="bilan">
+          <div class="bilan-barre" aria-hidden="true">
+            <span class="part fait" style="flex:4"><b data-t="av.fait">Fait</b> <i data-t="av.resume.fait">Gros œuvre achevé</i></span>
+            <span class="repere-auj" data-t="av.aujourdhui">Aujourd'hui</span>
+            <span class="part afaire" style="flex:4"><b data-t="av.afaire">À faire</b> <i data-t="av.resume.afaire">Jusqu'à la livraison</i></span>
+          </div>
+          <div class="bilan-listes">
+            <div class="liste-fait">
+              <h3 data-t="av.fait.titre">Ce qui est fait</h3>
+              <ul>
+                <li data-t="e1.t">Terrassement</li><li data-t="e2.t">Fondations</li>
+                <li data-t="e3.t">Murs en blocs coffrants isolants</li><li data-t="e4.t">Planchers et toitures</li>
+              </ul>
+            </div>
+            <div class="liste-afaire">
+              <h3 data-t="av.afaire.titre">Ce qu'il reste à faire</h3>
+              <ul>
+                <li data-t="e6.t">Étanchéité et menuiseries</li><li data-t="e7.t">Réseaux et second œuvre</li>
+                <li data-t="e8.t">Finitions</li><li data-t="e9.t">Piscines et extérieurs</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="avancement-grille">
+          <div class="schema-colle">
+            <div id="schema3d" class="schema3d" role="img" data-t-attr="aria-label:av.aria3d" aria-label="Le bâtiment des villas C et D en 3D, étape par étape"></div>
+            <p class="schema-legende" id="schema-legende"></p>
+            <p class="schema-aide" data-t="av.aide">Bâtiment des villas C et D, d'après les plans de licence (villa C en volume simplifié). Faites glisser pour tourner.</p>
+          </div>
+          <ol class="etapes" id="etapes">
+            <li data-etape="1" class="fait"><span class="num">1</span><div><span class="tag" data-t="av.fait">Fait</span><h3 data-t="e1.t">Terrassement</h3><p data-t="e1.p">Le terrain est préparé et les plateformes des maisons sont taillées dans la pente.</p></div></li>
+            <li data-etape="2" class="fait"><span class="num">2</span><div><span class="tag" data-t="av.fait">Fait</span><h3 data-t="e2.t">Fondations</h3><p data-t="e2.p">Semelles et dallage en béton armé.</p></div></li>
+            <li data-etape="3" class="fait"><span class="num">3</span><div><span class="tag" data-t="av.fait">Fait</span><h3 data-t="e3.t">Murs en blocs coffrants isolants</h3><p data-t="e3.p">Les blocs servent de coffrage au béton puis restent en place comme isolant : des murs porteurs en béton armé, isolés en continu.</p></div></li>
+            <li data-etape="4" class="fait"><span class="num">4</span><div><span class="tag" data-t="av.fait">Fait</span><h3 data-t="e4.t">Planchers et toitures</h3><p data-t="e4.p">Planchers à poutrelles et entrevous, toitures-terrasses coulées. Le gros œuvre est achevé.</p></div></li>
+            <li data-etape="5" class="ici"><span class="num">●</span><div><span class="tag" data-t="av.aujourdhui">Aujourd'hui</span><h3 data-t="e5.t">Nous sommes ici</h3><p data-t="e5.p">Le chantier s'est arrêté au gros œuvre. Le bâtiment est debout, sain, et prêt pour les corps d'état suivants.</p></div></li>
+            <li data-etape="6" class="afaire"><span class="num">6</span><div><span class="tag" data-t="av.afaire">À faire</span><h3 data-t="e6.t">Étanchéité et menuiseries</h3><p data-t="e6.p">Mise hors d'eau des toitures et pose des menuiseries extérieures : le bâtiment est clos et couvert.</p></div></li>
+            <li data-etape="7" class="afaire"><span class="num">7</span><div><span class="tag" data-t="av.afaire">À faire</span><h3 data-t="e7.t">Réseaux et second œuvre</h3><p data-t="e7.p">Électricité, plomberie, chauffage et climatisation, cloisons, enduits intérieurs et extérieurs.</p></div></li>
+            <li data-etape="8" class="afaire"><span class="num">8</span><div><span class="tag" data-t="av.afaire">À faire</span><h3 data-t="e8.t">Finitions</h3><p data-t="e8.p">Sols, cuisines, salles de bain, peintures.</p></div></li>
+            <li data-etape="9" class="afaire"><span class="num">9</span><div><span class="tag" data-t="av.afaire">À faire</span><h3 data-t="e9.t">Piscines et extérieurs</h3><p data-t="e9.p">Les quatre piscines, les terrasses, les jardins et les accès.</p></div></li>
+          </ol>
+        </div>
+        <p class="note-chiffrage" data-t="av.note">Le détail des travaux restants et leur chiffrage sont communiqués sur demande.</p>
+      </section>
+
+      <section class="bloc chantier">
+        <div class="entete-section">
+          <h2 data-t="chantier.titre">Le chantier aujourd'hui</h2>
+          <p data-t="chantier.p">Photos et vidéo réelles du bâtiment des villas C et D, sans retouche.</p>
+        </div>
+        <video class="video-chantier" src="./chantier/drone.mp4" poster="./chantier/drone_affiche.jpg" controls preload="none" playsinline aria-label="Vidéo drone"></video>
+        <div id="galeries-chantier"></div>
+      </section>
+    </div>
+
+    <!-- VISITE 3D -->
+    <div class="page" id="page-visite" data-page="visite" hidden>
+      <section class="bloc visite balade">
+        <h2 data-t="balade.titre">La balade</h2>
+        <p data-t="balade.p">De la vue aérienne jusqu'aux chambres, faites défiler pour avancer dans la villa D terminée. Le petit plan montre d'où chaque image est prise.</p>
+        <div class="balade-cadre">
+          <iframe id="balade" src="./balade/index.html" title="Balade dans la villa D" loading="lazy"></iframe>
+          <a class="visite-plein" id="balade-plein" href="./balade/index.html" target="_blank" rel="noopener" data-t-attr="aria-label:balade.plein" aria-label="Ouvrir en plein écran">⤢</a>
+        </div>
+        <p class="balade-note" data-t="balade.note">Images générées avec assistance IA à partir du projet de l'architecte, non contractuelles.</p>
+      </section>
+      <section class="bloc visite">
+        <h2 data-t="visite.titre360">Visite 360°</h2>
+        <p data-t="visite.p">Entrez dans la villa D terminée : le séjour, la salle à manger et la cuisine en 360°. Faites glisser pour regarder autour de vous, cliquez sur les ronds au sol pour avancer. Le reste de la maison arrive.</p>
+        <div class="visite-cadre" id="visite-3d"><span data-t="visite.prep">En préparation</span></div>
+      </section>
+    </div>
+
+    <!-- CONTACT : en bas de chaque onglet -->
+    <section id="contact" class="bloc contact">
+      <h2 data-t="contact.titre">Recevoir le dossier</h2>
       <div class="deux-col">
-        <div>
-          <p>Cerro de Alportel, 8150 São Brás de Alportel, Portugal. Un paysage de maquis, de chênes-lièges et d'oliveraies, au calme, à quelques minutes du centre de São Brás.</p>
-          <ul class="distances">
-            <li><span>São Brás de Alportel</span><span>5 min</span></li>
-            <li><span>Faro</span><span>20 min</span></li>
-            <li><span>Aéroport de Faro</span><span>25 min</span></li>
-            <li><span>Plages de la côte</span><span>25 min</span></li>
-          </ul>
+        <p data-t="contact.p">Plans, licences, état détaillé du gros œuvre, estimation des travaux restants : le dossier complet est envoyé sur demande, et une visite du terrain peut être organisée.</p>
+        <div class="contact-cadre">
+          <p class="a-confirmer" data-t="contact.manque">Coordonnées à ajouter (e-mail, téléphone, WhatsApp).</p>
         </div>
-        <a class="carte" href="https://www.openstreetmap.org/?mlat=37.16879&amp;mlon=-7.91583#map=13/37.16879/-7.91583" target="_blank" rel="noopener">
-          <img src="./photos/01_mini.jpg" alt="Vue aérienne de la villa D">
-          <span>Voir sur la carte</span>
-        </a>
       </div>
     </section>
   </main>
 
   <footer class="pied">
     <p>Cerro de Alportel · São Brás de Alportel · Algarve</p>
-    <p class="mention">Images générées avec assistance IA à partir du projet de l'architecte. Non contractuelles.</p>
+    <p class="mention" data-t="pied.mention">Photos du chantier : réelles. Vues du projet fini : images générées avec assistance IA à partir du projet de l'architecte, non contractuelles.</p>
   </footer>
 
-  <dialog id="visionneuse" aria-label="Photo agrandie">
-    <button class="fermer" aria-label="Fermer">×</button>
-    <button class="prec" aria-label="Photo précédente">‹</button>
+  <dialog id="visionneuse" aria-label="Photo">
+    <button class="fermer" data-t-attr="aria-label:visionneuse.fermer" aria-label="Fermer">×</button>
+    <button class="prec" data-t-attr="aria-label:carrousel.prec" aria-label="Photo précédente">‹</button>
     <figure><img alt=""><figcaption></figcaption></figure>
-    <button class="suiv" aria-label="Photo suivante">›</button>
+    <button class="suiv" data-t-attr="aria-label:carrousel.suiv" aria-label="Photo suivante">›</button>
   </dialog>
 
   <script type="module" src="./src/main.js"></script>

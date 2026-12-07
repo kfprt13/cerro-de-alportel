@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maquette · ouverture Cerro de Alportel</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/intro.css">
+</head>
+<body>
+  <div class="scene" id="scene"></div>
+  <div class="etiquettes" id="etiquettes"></div>
+
+  <div class="photo" id="photo1"><img src="./intro/ensemble.jpg" alt="Les quatre villas vues du ciel"></div>
+  <div class="photo" id="photo2"><img src="./intro/piscine.jpg" alt="La piscine de la villa D en fin de journée"></div>
+  <p class="mention-ia" id="mention-ia">Images générées avec assistance IA · non contractuelles</p>
+
+  <div class="titres">
+    <p class="sur-titre" id="sur-titre"></p>
+    <h1 id="titre"></h1>
+  </div>
+
+  <div class="compteur" id="compteur" hidden>
+    <span class="min" id="minutes">0</span><span class="unite">min</span>
+    <span class="depuis">depuis l'aéroport de Faro</span>
+  </div>
+
+  <div class="commandes">
+    <button id="lecture" aria-label="Lecture / pause">❚❚</button>
+    <input id="avance" type="range" min="0" max="1000" value="0" aria-label="Avancement">
+    <div class="styles" role="group" aria-label="Style de carte">
+      <button data-style="maquette" class="actif">Maquette</button>
+      <button data-style="carte">Carte ancienne</button>
+      <button data-style="nature">Nature</button>
+    </div>
+  </div>
+  <p class="note">Maquette de travail · relief réel (Copernicus 30 m), trajet routier réel (OpenStreetMap) · relief exagéré ×2,5</p>
+
+  <script type="module" src="./src/intro.js"></script>
+</body>
+</html>

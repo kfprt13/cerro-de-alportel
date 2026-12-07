@@ -29,16 +29,50 @@ const PHOTOS_D = [
   ['15', 'La salle de sport', 'Équipée, ouverte sur le paysage.'],
 ].map(([n, titre, texte]) => ({ src: `photos/${n}.jpg`, mini: `photos/${n}_mini.jpg`, titre, texte }))
 
-// Rendus de l'architecte (provisoires, en attendant les photos réalistes) : dossier public/archi
-const archi = (cle, titres) => titres.map((titre, i) => {
-  const n = String(i + 1).padStart(2, '0')
-  return { src: `archi/${cle}_${n}.jpg`, mini: `archi/${cle}_${n}_mini.jpg`, titre, texte: "Rendu de l'architecte." }
-})
+// Vues d'ensemble réalistes (IA, d'après le projet de l'architecte)
+const rendu = (code, titre, texte) => ({ src: `photos/${code}.jpg`, mini: `photos/${code}_mini.jpg`, titre, texte })
+export const ENSEMBLE = [
+  rendu('E04', 'Les quatre villas vues du ciel', 'Le projet terminé : deux bâtiments, quatre villas, quatre piscines.'),
+  rendu('E05', 'Les villas A et B depuis la voie', 'Le bâtiment du haut, tel que prévu par l\'architecte.'),
+  rendu('E09', "Vue d'ensemble, C et D devant", 'Le bâtiment du bas au premier plan.'),
+]
 
-export const ENSEMBLE = archi('ensemble', [
-  "Les quatre villas vues d'en haut", 'Les deux bâtiments et leurs piscines', 'Les villas A et B depuis la voie',
-  'Les villas C et D et leurs jardins', "L'ensemble depuis le bas du terrain", 'Les jardins en terrasses',
-])
+// Photos réelles du chantier (décembre 2026) : dossier public/chantier
+const photo = (n, titre, texte = '') => ({ src: `chantier/c${String(n).padStart(2, '0')}.jpg`, mini: `chantier/c${String(n).padStart(2, '0')}_mini.jpg`, titre, texte })
+export const CHANTIER = [
+  { titre: 'Le bâtiment', photos: [
+    photo(32, 'La structure achevée', 'Poteaux, planchers et toitures-terrasses coulés.'),
+    photo(47, 'La façade côté vallée', 'Les deux niveaux et la galerie.'),
+    photo(39, "L'arrivée sur le terrain", 'Le chemin d’accès et le bâtiment.'),
+    photo(42, 'Le côté amont', 'Les murs en blocs coffrants et les ouvertures.'),
+    photo(18, 'La galerie', 'Le long de la façade, face aux collines.'),
+    photo(44, 'La galerie, de l’autre côté', ''),
+    photo(29, 'Sous la galerie', ''),
+  ] },
+  { titre: "L'intérieur, brut", photos: [
+    photo(17, 'Un grand volume traversant', ''),
+    photo(1, 'Les murs en blocs coffrants isolants', ''),
+    photo(27, 'Le niveau principal', ''),
+    photo(31, 'Les baies sur la vue', ''),
+    photo(13, 'Les parois isolantes', ''),
+    photo(24, 'Les ouvertures', ''),
+    photo(34, 'Un couloir', ''),
+    photo(36, 'Une baie cadrée sur le paysage', ''),
+    photo(40, 'Le niveau inférieur', ''),
+    photo(43, 'Les planchers à poutrelles', ''),
+    photo(45, 'La lumière du matin', ''),
+    photo(37, 'Le séjour ouvert', ''),
+    photo(33, 'Vers le terrain', ''),
+  ] },
+  { titre: 'La vue depuis les étages', photos: [
+    photo(9, 'Les collines', 'Vue réelle depuis le bâtiment.'),
+    photo(12, 'Le maquis et les oliviers', ''),
+    photo(21, 'Vers le nord-ouest', ''),
+    photo(23, 'La vallée', ''),
+    photo(8, 'Le paysage au sud', ''),
+    photo(19, 'Depuis une baie', ''),
+  ] },
+]
 
 export const VILLAS = [
   {
@@ -51,8 +85,9 @@ export const VILLAS = [
       ['Extérieurs', 'Piscine, terrasses, jardin'],
       ['Parcelle', 'A + B : 1 913,50 m²'],
     ],
-    statut: "Rendus de l'architecte. Photos réalistes à venir.",
-    photos: archi('A', ["La villa A depuis l'allée", 'La piscine et la façade jardin', 'Les villas A et B vues du ciel', "L'arrivée", "L'entrée", 'La terrasse couverte']),
+    etat: 'À construire',   // confirmé par Kevin le 07/12 : bâtiment du haut, pas commencé
+    statut: "Images générées avec assistance IA d'après le projet de l'architecte. Non contractuelles.",
+    photos: [rendu('A14', 'Vue aérienne', 'La villa A et son jardin.'), rendu('A10', 'Façade et piscine', 'Depuis la rue.'), rendu('A12', 'Piscine et façade jardin', ''), rendu('A07', "L'entrée", ''), rendu('E05', 'Les villas A et B depuis la voie', '')],
   },
   {
     id: 'B', nom: 'Villa B',
@@ -64,8 +99,9 @@ export const VILLAS = [
       ['Extérieurs', 'Piscine, terrasses, jardin'],
       ['Parcelle', 'A + B : 1 913,50 m²'],
     ],
-    statut: "Rendus de l'architecte. Photos réalistes à venir.",
-    photos: archi('B', ['La villa B depuis la voie', 'La piscine et la façade', 'La terrasse et le jardin', 'Vue plongeante sur la villa', 'Le garage et la façade', 'La façade côté jardin']),
+    etat: 'À construire',   // confirmé le 07/12
+    statut: "Images générées avec assistance IA d'après le projet de l'architecte. Non contractuelles.",
+    photos: [rendu('B12', 'Vue aérienne', ''), rendu('B08', 'Piscine et façade', ''), rendu('B09', 'Jardin et terrasse couverte', ''), rendu('B05', 'Arrivée côté rue', ''), rendu('E05', 'Les villas A et B depuis la voie', '')],
   },
   {
     id: 'C', nom: 'Villa C',
@@ -78,8 +114,9 @@ export const VILLAS = [
       ['Extérieurs', '98,8 m² de balcons, 622 m² de jardin et terrasses, piscine'],
       ['Garage', '2 voitures (41,3 m²)'],
     ],
-    statut: "Rendus de l'architecte. Photos réalistes à venir.",
-    photos: archi('C', ['La façade jardin', "L'arrivée", 'La piscine', 'La façade et la terrasse', 'Le garage', 'Vue plongeante']),
+    etat: 'Gros œuvre achevé',   // confirmé par Kevin le 07/12 : bâtiment du bas
+    statut: "Images générées avec assistance IA d'après le projet de l'architecte. Non contractuelles.",
+    photos: [rendu('C10', 'Vue aérienne', ''), rendu('C06', 'La piscine', ''), rendu('C08', 'Façade jardin', ''), rendu('C04', 'Arrivée et garage', ''), rendu('E09', "Vue d'ensemble, C et D devant", '')],
   },
   {
     id: 'D', nom: 'Villa D',
@@ -91,7 +128,8 @@ export const VILLAS = [
       ['Extérieurs', 'Jardin, terrasse en bois, piscine à débordement'],
       ['Stationnement', 'Garage et 2 places extérieures'],
     ],
-    statut: 'Images réalistes générées avec assistance IA. Visite 3D en préparation.',
-    photos: PHOTOS_D,
+    etat: 'Gros œuvre achevé',   // confirmé par Kevin le 07/12 : bâtiment du bas
+    statut: "Images générées avec assistance IA d'après le projet de l'architecte. Non contractuelles.",
+    photos: [...PHOTOS_D, rendu('E09', "Vue d'ensemble, C et D devant", '')],
   },
 ]
