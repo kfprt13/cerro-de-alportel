@@ -145,7 +145,8 @@ montrerVilla('D')
 addEventListener('resize', () => allerDiapo(indexCar, true))
 
 // --- Visite 3D : ne s'affiche que lorsque le modèle est disponible (ou avec ?demo) ---
-import('./visite.js').then(m => m.initVisite(document.getElementById('visite-3d'))).then(() => majCadres())
+// Visite 360° retirée pour l'instant (pas au point) : la balade suffit
+if (document.getElementById('visite-3d')) import('./visite.js').then(m => m.initVisite(document.getElementById('visite-3d'))).then(() => majCadres())
 
 // --- Balade au scroll et visite 360° : pages à part, dans la langue du site ---
 function majCadres() {
