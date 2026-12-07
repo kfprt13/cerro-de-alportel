@@ -13,6 +13,12 @@ npm run build    # version finale dans dist/
 
 Chaque `git push` sur `main` met le site en ligne automatiquement (GitHub Actions → GitHub Pages).
 
+## Visite 3D
+
+La visite (`src/visite.js` + `src/moteur.js`, three.js) lit `public/modele/villa_D.glb` (et `villa_D_leger.glb` pour téléphone si présent) et `public/modele/points_de_vue.json`. Les objets dont le nom commence par `SOL` sont les surfaces où l'on marche. Tant que ces fichiers manquent, la section affiche « En préparation » ; en local, `?demo` à la fin de l'adresse montre une maison d'essai.
+
+Pour mettre à jour le modèle après un export Blender : `npm run modele`, puis commit et push.
+
 ## Organisation
 
 - `index.html` : la page

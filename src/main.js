@@ -49,3 +49,11 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') afficher(courant - 1)
   if (e.key === 'ArrowRight') afficher(courant + 1)
 })
+
+// Visite 3D : ne s'affiche que lorsque le modèle est disponible (ou avec ?demo)
+import('./visite.js').then(m => m.initVisite(document.getElementById('visite-3d')))
+
+// Barre du haut : fond clair dès qu'on a quitté la photo d'ouverture
+const nav = document.querySelector('.nav')
+const hero = document.querySelector('.hero')
+new IntersectionObserver(([e]) => nav.classList.toggle('defile', !e.isIntersecting), { rootMargin: '-64px 0px 0px 0px' }).observe(hero)

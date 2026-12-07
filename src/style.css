@@ -94,3 +94,31 @@ dialog .fermer { position: absolute; top: 14px; right: 22px; font-size: 34px; }
   dialog button { font-size: 30px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .vignette img { transition: none; } }
+
+/* Visite 3D */
+.visite-cadre { position: relative; overflow: hidden; }
+.visite-cadre.pret { background: linear-gradient(rgba(20,18,14,.25), rgba(20,18,14,.45)), url('../public/photos/09_mini.jpg') center / cover; color: #fff; gap: 10px; align-content: center; }
+.visite-cadre canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; display: block; }
+.visite-cadre canvas:active { cursor: grabbing; }
+.visite-lancer { all: unset; cursor: pointer; background: var(--fond); color: var(--encre); padding: 14px 26px; font-size: 15px; font-weight: 600; }
+.visite-lancer:hover { background: #fff; }
+.visite-note { font-size: 14px; opacity: .9; margin: 0 !important; color: #fff !important; }
+.visite-chargement { position: absolute; inset: 0; display: grid; place-items: center; color: var(--gris); font-size: 14px; background: #d9d0c0; }
+.visite-barre { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; pointer-events: none; }
+.visite-barre > * { pointer-events: auto; }
+.visite-modes, .visite-pieces { display: flex; flex-wrap: wrap; gap: 4px; background: rgba(246,242,234,.92); padding: 4px; }
+.visite-pieces { flex: 1; min-width: 0; }
+.visite-barre button { all: unset; cursor: pointer; padding: 7px 12px; font-size: 13px; color: var(--encre); }
+.visite-barre button.actif { background: var(--encre); color: #fff; }
+.visite-plein { background: rgba(246,242,234,.92) !important; margin-left: auto; font-size: 18px !important; }
+.visite-aide { position: absolute; top: 12px; left: 12px; background: rgba(246,242,234,.92); padding: 7px 12px; font-size: 13px; }
+.joystick { position: absolute; right: 22px; bottom: 76px; width: 110px; height: 110px; border-radius: 50%; background: rgba(246,242,234,.35); border: 1px solid rgba(255,255,255,.6); touch-action: none; display: grid; place-items: center; }
+.joystick[hidden] { display: none; }
+.joystick span { width: 44px; height: 44px; border-radius: 50%; background: rgba(246,242,234,.95); }
+.visite-cadre:fullscreen { aspect-ratio: auto; width: 100vw; height: 100vh; }
+@media (max-width: 760px) { .visite-cadre { aspect-ratio: 3/4; } .visite-pieces { order: 3; flex-basis: 100%; } }
+.visite-pieces[hidden] { display: none; }
+/* Barre du haut lisible une fois la photo d'ouverture passée */
+.nav { transition: background .3s, color .3s; }
+.nav.defile { background: rgba(246,242,234,.94); color: var(--encre); backdrop-filter: blur(6px); }
+.visite-aide { color: var(--encre); }
