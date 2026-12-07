@@ -16,7 +16,7 @@
     <a class="marque" href="#haut">Cerro de Alportel</a>
     <nav>
       <a href="#projet">Le projet</a>
-      <a href="#villa-d">Villa D</a>
+      <a href="#villas">Les villas</a>
       <a href="#visite">Visite 3D</a>
       <a href="#situation">Situation</a>
     </nav>
@@ -35,21 +35,33 @@
     <section id="projet" class="bloc projet">
       <h2>Le projet</h2>
       <div class="deux-col">
-        <p>Quatre villas, A, B, C et D, sur un terrain en pente au nord de São Brás de Alportel, à vingt minutes de Faro et de la côte. Chaque maison a son jardin, sa terrasse et sa piscine, et s'ouvre à l'ouest sur les oliviers et les collines boisées.</p>
+        <div>
+          <p>Quatre villas, A, B, C et D, sur un terrain de 3 857 m² en pente douce, au lieu-dit Cerro de Alportel, au nord de São Brás de Alportel. Deux bâtiments de deux maisons, chacune avec son entrée, son jardin, sa terrasse et sa piscine privée.</p>
+          <p class="secondaire">Les maisons sont implantées pour suivre la pente : chaque niveau donne directement sur l'extérieur, et toutes les pièces de vie s'ouvrent au sud-ouest, vers le jardin, les oliviers et les collines.</p>
+        </div>
         <dl class="chiffres">
-          <div><dt>4</dt><dd>villas indépendantes</dd></div>
-          <div><dt>20 min</dt><dd>de Faro et de l'aéroport</dd></div>
-          <div><dt>Ouest</dt><dd>séjours tournés vers le couchant</dd></div>
+          <div><dt>4</dt><dd>villas, chacune avec piscine privée</dd></div>
+          <div><dt>3 857 m²</dt><dd>de terrain, en deux parcelles</dd></div>
+          <div><dt>Sud-ouest</dt><dd>pièces de vie tournées vers le couchant</dd></div>
         </dl>
       </div>
+      <div class="galerie galerie-ensemble" id="galerie-ensemble"></div>
     </section>
 
-    <section id="villa-d" class="bloc">
+    <section id="villas" class="bloc villas">
       <div class="entete-section">
-        <h2>La villa D</h2>
-        <p>Quinze vues, du jardin aux chambres. Cliquez sur une image pour l'agrandir.</p>
+        <h2>Les villas</h2>
+        <div class="onglets" role="tablist" id="onglets"></div>
       </div>
-      <div class="galerie" id="galerie"></div>
+      <div class="villa" id="villa">
+        <div class="villa-texte">
+          <h3 id="villa-nom"></h3>
+          <p id="villa-resume"></p>
+          <dl class="fiche" id="villa-fiche"></dl>
+          <p class="statut" id="villa-statut"></p>
+        </div>
+        <div class="galerie" id="galerie"></div>
+      </div>
     </section>
 
     <section id="visite" class="bloc visite">
@@ -65,7 +77,8 @@
           <p>Cerro de Alportel, 8150 São Brás de Alportel, Portugal. Un paysage de maquis, de chênes-lièges et d'oliveraies, au calme, à quelques minutes du centre de São Brás.</p>
           <ul class="distances">
             <li><span>São Brás de Alportel</span><span>5 min</span></li>
-            <li><span>Faro et aéroport</span><span>20 min</span></li>
+            <li><span>Faro</span><span>20 min</span></li>
+            <li><span>Aéroport de Faro</span><span>25 min</span></li>
             <li><span>Plages de la côte</span><span>25 min</span></li>
           </ul>
         </div>

@@ -122,3 +122,24 @@ dialog .fermer { position: absolute; top: 14px; right: 22px; font-size: 34px; }
 .nav { transition: background .3s, color .3s; }
 .nav.defile { background: rgba(246,242,234,.94); color: var(--encre); backdrop-filter: blur(6px); }
 .visite-aide { color: var(--encre); }
+
+/* Projet : vues d'ensemble */
+.projet .secondaire { font-size: 16px !important; color: var(--gris); margin-top: 18px; }
+.galerie-ensemble { margin-top: clamp(40px, 6vw, 72px); }
+
+/* Villas : onglets et fiche */
+.onglets { display: flex; gap: 6px; }
+.onglets button { all: unset; cursor: pointer; width: 52px; height: 52px; display: grid; place-items: center; font-family: var(--titre); font-size: 26px; border: 1px solid #d6cdbd; transition: background .2s, color .2s; }
+.onglets button:hover { border-color: var(--encre); }
+.onglets button.actif { background: var(--encre); color: var(--fond); border-color: var(--encre); }
+.onglets button:focus-visible { outline: 2px solid var(--terre); outline-offset: 3px; }
+.villa { display: grid; grid-template-columns: minmax(260px, 1fr) 2.2fr; gap: clamp(28px, 4vw, 56px); align-items: start; }
+.villa h3 { font-family: var(--titre); font-weight: 500; font-size: 40px; line-height: 1; margin-bottom: 16px; }
+.villa-texte > p { margin-bottom: 22px; }
+.fiche div { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid #d6cdbd; padding: 10px 0; font-size: 15px; }
+.fiche dt { color: var(--gris); }
+.fiche dd { text-align: right; font-weight: 500; }
+.statut { font-size: 13px; color: var(--gris); margin-top: 18px; }
+.villa .galerie { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 900px) { .villa { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .villa .galerie { grid-template-columns: 1fr 1fr; } .onglets button { width: 46px; height: 46px; } }
