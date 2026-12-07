@@ -198,7 +198,7 @@ function router() {
   majNav()
 }
 // barre du haut : transparente sur la photo d'accueil, claire ailleurs
-function majNav() { nav.classList.toggle('defile', pageCourante !== 'accueil' || scrollY > innerHeight - 80) }
+function majNav() { nav.classList.toggle('defile', pageCourante !== 'accueil' || scrollY > 40) }
 addEventListener('scroll', majNav, { passive: true })
 addEventListener('hashchange', router)
 router()
