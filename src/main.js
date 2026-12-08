@@ -158,22 +158,67 @@ function dessinerAxo() {
     b.addEventListener('click', () => { axoVue = k; dessinerAxo() })
     return b
   }))
-  const fichier = axoVue === 'eclate' ? 'eclate' : v[axoVue].fichier
-  const img = document.getElementById('axo-img')
-  const src = `./axo/villa_${villaCourante}_${fichier}_mini.webp`
-  if (!img.src.endsWith(src.slice(1))) {
-    img.classList.add('charge')
-    img.onload = () => img.classList.remove('charge')
-    img.src = src
-    img.srcset = `${src} 900w, ${src.replace('_mini', '')} 2000w`
-    img.sizes = '(max-width: 860px) 100vw, 62vw'
-  }
-  img.alt = `${t('axo.alt', 'Axonométrie')} · ${t('Villa')} ${villaCourante} · ${vues.find(x => x[0] === axoVue)[1]}`
+  axoAfficher()
+  const nomVue = vues.find(x => x[0] === axoVue)[1]
+  document.getElementById('axo-haut').alt = document.getElementById('axo-bas').alt = `${t('axo.alt', 'Axonométrie')} · ${villaCourante} · ${nomVue}`
   const note = v.note ? `<p class="note">${v.note[l]}</p>` : ''
   document.getElementById('axo-legende').innerHTML = axoVue === 'eclate'
     ? `<div class="deux"><p class="cote">${t('axo.deux.p', "Niveau haut soulevé, relié au niveau bas par les lignes de rappel des angles et de l'escalier.")}</p><div class="bloc-niv">${listeNiv(v.haut)}</div><div class="bloc-niv">${listeNiv(v.bas)}</div></div>${note}`
     : listeNiv(v[axoVue]) + note
-  document.getElementById('axo-tourner').href = `./axo/eclate/villa_${villaCourante}/index.html?lang=${langueCourante()}`
+}
+
+// Maquette tournante : 36 vues par niveau (calques 1600 x 1152), le niveau haut soulevé dans l'éclaté
+const AXO_N = 36, AXO_W = 1600, AXO_H = 1152, AXO_HT = 1705, AXO_LEVE = AXO_HT - AXO_H
+let axoAngle = 27
+const axoReperes = {}, axoPrecharge = new Set()
+const axoSrc = (k, i) => `./axo/eclate/villa_${villaCourante}/niv${k}/vue_${String(i).padStart(3, '0')}.webp`
+function axoChargerReperes(id) {
+  if (axoReperes[id]) return
+  axoReperes[id] = 'charge'
+  fetch(`./axo/eclate/villa_${id}/reperes.js`).then(r => r.text())
+    .then(txt => { axoReperes[id] = JSON.parse(txt.replace(/^\s*const REPERES\s*=\s*/, '').replace(/;\s*$/, '')); if (id === villaCourante) axoAfficher() })
+    .catch(() => { axoReperes[id] = null })
+}
+function axoPrecharger() {
+  if (axoPrecharge.has(villaCourante)) return
+  axoPrecharge.add(villaCourante)
+  for (let k = 0; k < 2; k++) for (let i = 0; i < AXO_N; i++) new Image().src = axoSrc(k, i)
+}
+function axoAfficher() {
+  const maq = document.getElementById('axo-maq'), bas = document.getElementById('axo-bas'), haut = document.getElementById('axo-haut'), svg = document.getElementById('axo-rappels')
+  const eclate = axoVue === 'eclate'
+  maq.style.aspectRatio = eclate ? `${AXO_W} / ${AXO_HT}` : `${AXO_W} / ${AXO_H}`
+  maq.style.maxWidth = `calc(78vh * ${AXO_W} / ${eclate ? AXO_HT : AXO_H})`
+  bas.src = axoSrc(0, axoAngle); haut.src = axoSrc(1, axoAngle)
+  bas.hidden = axoVue === 'haut'; haut.hidden = axoVue === 'bas'
+  for (const [img, top] of [[bas, eclate ? AXO_LEVE : 0], [haut, 0]]) {
+    img.style.top = (eclate ? top / AXO_HT * 100 : 0) + '%'
+    img.style.height = (eclate ? AXO_H / AXO_HT * 100 : 100) + '%'
+  }
+  document.getElementById('axo-angle').value = axoAngle
+  axoChargerReperes(villaCourante)
+  const R = axoReperes[villaCourante]
+  svg.style.display = eclate && R && R !== 'charge' ? '' : 'none'
+  if (!eclate || !R || R === 'charge') return
+  const a = String(axoAngle).padStart(3, '0'), r0 = R.niv0[a], r1 = R.niv1[a]
+  let l = ''
+  for (const k of ['angles', 'escalier']) r0[k].forEach(([x0, y0], j) => {
+    const [x1, y1] = r1[k][j]
+    l += `<line x1="${x1 * AXO_W}" y1="${(1 - y1) * AXO_H}" x2="${x0 * AXO_W}" y2="${(1 - y0) * AXO_H + AXO_LEVE}" stroke="#a5674a" stroke-width="2.2" stroke-dasharray="${k === 'angles' ? '9 7' : '3 6'}" opacity="${k === 'angles' ? 0.85 : 0.6}"/>`
+  })
+  svg.innerHTML = l
+}
+function axoTourner(i) { axoAngle = ((i % AXO_N) + AXO_N) % AXO_N; axoAfficher() }
+{
+  const vue = document.getElementById('axo-maq'), curseur = document.getElementById('axo-angle')
+  let x0 = null, a0 = 0
+  vue.addEventListener('pointerenter', axoPrecharger)
+  vue.addEventListener('pointerdown', e => { axoPrecharger(); x0 = e.clientX; a0 = axoAngle; vue.setPointerCapture(e.pointerId) })
+  vue.addEventListener('pointermove', e => { if (x0 !== null) axoTourner(a0 - Math.round((e.clientX - x0) / (vue.clientWidth / AXO_N / 1.3))) })
+  vue.addEventListener('pointerup', () => { x0 = null })
+  vue.addEventListener('pointercancel', () => { x0 = null })
+  curseur.addEventListener('focus', axoPrecharger)
+  curseur.addEventListener('input', () => { axoPrecharger(); axoTourner(+curseur.value) })
 }
 
 dessinerOnglets()
