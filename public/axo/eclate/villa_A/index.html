@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Villa A, axonométrie éclatée</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Manrope:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --papier:#f6f2ea; --encre:#23211d; --gris:#6f6a60; --olive:#5d6447; --terre:#a5674a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--papier); color:var(--encre); font-family:Manrope,sans-serif; }
+  .defile { height:520vh; position:relative; }
+  .scene { position:sticky; top:0; height:100vh; display:grid; grid-template-columns:minmax(230px,300px) 1fr; overflow:hidden; }
+  aside { padding:36px 28px; display:flex; flex-direction:column; gap:20px; z-index:2; }
+  h1 { font-family:'Cormorant Garamond',serif; font-weight:500; font-size:40px; line-height:1; margin:0; }
+  .sous { color:var(--gris); font-size:13px; margin:6px 0 0; }
+  nav { display:flex; flex-direction:column; gap:9px; }
+  nav button { all:unset; cursor:pointer; display:flex; align-items:center; gap:12px; font-size:14px; color:var(--gris); }
+  nav button i { width:26px; height:2px; background:currentColor; transition:width .4s; }
+  nav button.actif { color:var(--encre); } nav button.actif i { width:50px; background:var(--terre); }
+  .niv { font-family:'Cormorant Garamond',serif; font-size:28px; margin:0; }
+  .cote { color:var(--gris); font-size:13px; margin:2px 0 8px; }
+  ol { margin:0; padding:0; list-style:none; font-size:13px; line-height:1.7; }
+  ol li span { display:inline-block; width:22px; color:var(--terre); font-weight:500; }
+  .legende { transition:opacity .3s; }
+  .aide { margin-top:auto; color:var(--gris); font-size:12px; line-height:1.6; }
+  .aide b { color:var(--encre); font-weight:500; }
+  .vue { position:relative; cursor:grab; touch-action:pan-y; user-select:none; display:flex; align-items:center; justify-content:center; }
+  .vue:active { cursor:grabbing; }
+  .maquette { position:relative; width:min(100%, calc((100vh - 70px) / 1.066)); aspect-ratio:1600 / 1705; }
+  .maquette img, .maquette svg { position:absolute; left:0; width:100%; pointer-events:none; will-change:transform,opacity,filter; }
+  .maquette svg { top:0; height:100%; }
+  .etiq { position:absolute; left:2%; font-family:'Cormorant Garamond',serif; font-size:22px; color:var(--encre); pointer-events:none; transition:opacity .3s; white-space:nowrap; }
+  .etiq small { display:block; font-family:Manrope,sans-serif; font-size:11px; color:var(--gris); }
+  .rot { position:absolute; left:10%; right:10%; bottom:16px; display:flex; align-items:center; gap:14px; color:var(--gris); font-size:12px; }
+  .rot input { flex:1; accent-color:var(--terre); }
+  .barre { position:absolute; right:22px; top:50%; transform:translateY(-50%); width:2px; height:160px; background:#ddd6ca; }
+  .barre div { width:2px; background:var(--terre); height:0; }
+  .mention { position:absolute; right:24px; bottom:0; font-size:10.5px; color:var(--gris); }
+  @media (max-width:760px) { .scene { grid-template-columns:1fr; grid-template-rows:auto 1fr; } aside { padding:16px; gap:8px; } ol, .aide { display:none; } h1 { font-size:30px; } }
+</style>
+</head>
+<body>
+<div class="defile" id="defile">
+  <div class="scene">
+    <aside>
+      <div><h1>Villa A</h1><p class="sous">Axonométrie éclatée, coupe à 1 m, d'après les plans de l'architecte</p></div>
+      <nav id="nav">
+        <button data-p="0"><i></i>Maison assemblée</button>
+        <button data-p="0.33"><i></i>Niveaux séparés</button>
+        <button data-p="0.62"><i></i>Étage des chambres</button>
+        <button data-p="0.97"><i></i>Rez-de-chaussée</button>
+      </nav>
+      <div class="legende" id="legende"></div>
+      <p class="aide"><b>Faites défiler</b> pour séparer les niveaux puis lire chacun.<br><b>Glissez</b> sur la maquette, ou utilisez les flèches ← →, pour tourner autour.</p>
+    </aside>
+    <div class="vue" id="vue">
+      <div class="maquette" id="maq">
+        <img id="bas" alt="Villa A, rez-de-chaussée" draggable="false">
+        <svg id="rappels" viewBox="0 0 1600 1705" preserveAspectRatio="none"></svg>
+        <img id="haut" alt="Villa A, 1er étage" draggable="false">
+        <div class="etiq" id="eh">1er étage<small>cote 323,70</small></div>
+        <div class="etiq" id="eb">Rez-de-chaussée<small>cote 320,50</small></div>
+      </div>
+      <div class="barre"><div id="prog"></div></div>
+      <label class="rot">Rotation <input id="r" type="range" min="0" max="35" value="27"></label>
+      <p class="mention">Rendus 3D d'étude, mobilier indicatif</p>
+    </div>
+  </div>
+</div>
+<script src="reperes.js"></script>
+<script>
+const N = 36, W = 1600, H = 1152, HT = 1705, LEVE = HT - H;      // calques de 1600 x 1152, place pour soulever le niveau haut
+const PIECES = {
+  haut: { titre: '1er étage', cote: 'Cote 323,70', liste: ["Dégagement", "Chambre 1", "Chambre 2", "Salle de bain 1", "Salle de bain 2", "Balcon (varanda)", "Toit-terrasse aménagé"] },
+  bas: { titre: 'Rez-de-chaussée', cote: 'Cote 320,50, niveau d\'entrée', liste: ["Hall d'entrée", "Bureau", "WC", "Dégagement", "Suite parentale", "Dressing", "Salle de bain de la suite", "Séjour et salle à manger", "Cuisine", "Buanderie", "Terrasse en bois", "Piscine", "Barbecue", "Escalier vers l'étage et la cave"] },
+};
+const src = (k, i) => `niv${k}/vue_${String(i).padStart(3, '0')}.webp`;
+for (let k = 0; k < 2; k++) for (let i = 0; i < N; i++) { const p = new Image(); p.src = src(k, i); }
+
+const $ = id => document.getElementById(id);
+const bas = $('bas'), haut = $('haut'), svg = $('rappels'), r = $('r'), leg = $('legende'), defile = $('defile');
+const boutons = [...document.querySelectorAll('#nav button')];
+let angle = 27, leve = 0, focus = null;
+
+const lisse = t => t * t * (3 - 2 * t), borne = t => Math.min(1, Math.max(0, t));
+function rappels() {
+  const a = String(angle).padStart(3, '0'), r0 = REPERES.niv0[a], r1 = REPERES.niv1[a];
+  let s = '';
+  for (const k of ['angles', 'escalier']) r0[k].forEach(([x0, y0], j) => {
+    const [x1, y1] = r1[k][j];
+    const yb = (1 - y0) * H + LEVE, yh = (1 - y1) * H + LEVE - leve;
+    s += `<line x1="${x1 * W}" y1="${yh}" x2="${x0 * W}" y2="${yb}" stroke="#a5674a" stroke-width="2.2" stroke-dasharray="${k === 'angles' ? '9 7' : '3 6'}" opacity="${k === 'angles' ? 0.85 : 0.6}"/>`;
+  });
+  svg.innerHTML = s; svg.style.opacity = borne(leve / 120);
+}
+function tourner(k) { angle = ((k % N) + N) % N; bas.src = src(0, angle); haut.src = src(1, angle); r.value = angle; rappels(); }
+function legende(cle) {
+  if (cle === focus) return; focus = cle; leg.style.opacity = 0;
+  setTimeout(() => {
+    if (!cle) leg.innerHTML = `<p class="niv">${RESUME[0]}</p><p class="cote">${RESUME[1]}</p>`;
+    else leg.innerHTML = `<p class="niv">${PIECES[cle].titre}</p><p class="cote">${PIECES[cle].cote}</p><ol>` + PIECES[cle].liste.map((p, i) => `<li><span>${i + 1}</span>${p}</li>`).join('') + '</ol>';
+    leg.style.opacity = 1;
+  }, 160);
+}
+function auDefilement() {
+  const p = borne(scrollY / (defile.offsetHeight - innerHeight));
+  $('prog').style.height = (p * 100) + '%';
+  // 0-0,08 assemblée ; 0,08-0,38 le niveau haut se soulève ; 0,38-0,62 lecture de l'étage ; 0,62-1 lecture du rez-de-chaussée
+  leve = lisse(borne((p - 0.08) / 0.30)) * LEVE;
+  const voileBas = lisse(borne((p - 0.40) / 0.12)) * (1 - lisse(borne((p - 0.66) / 0.10)));   // niveau bas estompé pendant la lecture du haut
+  const voileHaut = lisse(borne((p - 0.66) / 0.10));                                            // niveau haut estompé pendant la lecture du bas
+  bas.style.top = (LEVE / HT * 100) + '%';
+  haut.style.top = ((LEVE - leve) / HT * 100) + '%';
+  bas.style.height = haut.style.height = (H / HT * 100) + '%';
+  // le niveau secondaire passe en gris clair, le niveau lu reste en couleur
+  const gris = v => `grayscale(${v}) contrast(${1 - 0.45 * v}) brightness(${1 + 0.22 * v})`;
+  bas.style.filter = gris(voileBas); bas.style.opacity = 1 - 0.45 * voileBas;
+  haut.style.filter = gris(voileHaut); haut.style.opacity = 1 - 0.55 * voileHaut;
+  haut.style.transform = `translateY(${-voileHaut * 4}%)`;
+  rappels();
+  const eh = $('eh'), eb = $('eb');
+  eh.style.top = ((LEVE - leve + H * 0.10) / HT * 100) + '%'; eb.style.top = ((LEVE + H * 0.80) / HT * 100) + '%';
+  eh.style.opacity = borne(leve / LEVE * 1.6) * (1 - 0.6 * voileHaut); eb.style.opacity = borne(leve / LEVE * 1.6) * (1 - 0.6 * voileBas);
+  legende(p < 0.38 ? null : p < 0.64 ? 'haut' : 'bas');
+  const etape = p < 0.08 ? 0 : p < 0.38 ? 1 : p < 0.64 ? 2 : 3;
+  boutons.forEach((b, j) => b.classList.toggle('actif', j === etape));
+}
+addEventListener('scroll', auDefilement, { passive: true });
+addEventListener('resize', auDefilement);
+boutons.forEach(b => b.addEventListener('click', () => scrollTo({ top: +b.dataset.p * (defile.offsetHeight - innerHeight), behavior: 'smooth' })));
+
+let x0 = null, a0 = 0;
+$('vue').addEventListener('pointerdown', e => { if (e.target === r) return; x0 = e.clientX; a0 = angle; $('vue').setPointerCapture(e.pointerId); });
+$('vue').addEventListener('pointermove', e => { if (x0 === null) return; tourner(a0 - Math.round((e.clientX - x0) / ($('maq').clientWidth / N / 1.3))); });
+$('vue').addEventListener('pointerup', () => x0 = null);
+r.addEventListener('input', () => tourner(+r.value));
+addEventListener('keydown', e => { if (e.key === 'ArrowLeft') tourner(angle - 1); if (e.key === 'ArrowRight') tourner(angle + 1); });
+
+// TRAD_LANGUE : ?lang=pt|en traduit la page (pièces dans ../../pieces.json)
+const LANGUE = new URLSearchParams(location.search).get('lang') || 'fr', IL = { fr: 0, pt: 1, en: 2 }[LANGUE] ?? 0;
+let RESUME = [['Deux niveaux', 'Dois pisos', 'Two floors'][IL], ['Rez-de-chaussée de plain-pied sur la terrasse et la piscine ; chambres à l\'étage, ouvertes sur un balcon et un toit-terrasse. La cave (garage) n\'est pas représentée.', 'Rés-do-chão nivelado com o terraço e a piscina; quartos no andar, abertos para uma varanda e um terraço na cobertura. A cave (garagem) não está representada.', 'Ground floor level with the terrace and pool; bedrooms upstairs, opening onto a balcony and a roof terrace. The basement (garage) is not shown.'][IL]];
+if (IL) {
+  document.documentElement.lang = LANGUE;
+  const T = {
+    sous: ["Axonometria explodida, corte a 1 m, a partir das plantas do arquiteto", "Exploded axonometric, cut at 1 m, from the architect's plans"],
+    b0: ['Casa montada', 'Assembled house'], b1: ['Pisos separados', 'Floors apart'],
+    aide: ['<b>Deslize a página</b> para separar os pisos e ler cada um.<br><b>Arraste</b> a maqueta, ou use as setas ← →, para rodar à volta.', '<b>Scroll</b> to separate the floors, then read each one.<br><b>Drag</b> the model, or use the ← → keys, to turn around it.'],
+    rot: ['Rotação', 'Rotation'], mention: ['Renderizações 3D de estudo, mobiliário indicativo', '3D study renders, furniture indicative'],
+    titre: ['axonometria explodida', 'exploded axonometric'], villa: ['Moradia', 'Villa'],
+  }, x = k => T[k][IL - 1];
+  fetch('../../pieces.json').then(r => r.json()).then(d => {
+    const v = d['A'];
+    for (const k of ['haut', 'bas']) PIECES[k] = { titre: v[k].titre[IL], cote: v[k].cote[IL], liste: v[k].pieces.map(p => p[IL]) };
+    document.querySelector('h1').textContent = x('villa') + ' A';
+    document.title = x('villa') + ' A, ' + x('titre');
+    document.querySelector('.sous').textContent = x('sous');
+    const b = document.querySelectorAll('#nav button');
+    b[0].lastChild.textContent = x('b0'); b[1].lastChild.textContent = x('b1');
+    b[2].lastChild.textContent = PIECES.haut.titre; b[3].lastChild.textContent = PIECES.bas.titre;
+    for (const [id, k] of [['eh', 'haut'], ['eb', 'bas']]) $(id).innerHTML = `${PIECES[k].titre}<small>${PIECES[k].cote}</small>`;
+    $('haut').alt = PIECES.haut.titre; $('bas').alt = PIECES.bas.titre;
+    document.querySelector('.aide').innerHTML = x('aide');
+    document.querySelector('.rot').firstChild.textContent = x('rot') + ' ';
+    document.querySelector('.mention').textContent = x('mention');
+    const f = focus; focus = undefined; legende(f);
+  });
+}
+tourner(27); auDefilement();
+</script>
+</body>
+</html>

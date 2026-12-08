@@ -124,6 +124,7 @@ function montrerVilla(id) {
   document.getElementById('villa-fiche').innerHTML = v.fiche.map(([k, val]) => `<div><dt>${t(k)}</dt><dd>${t(val)}</dd></div>`).join('')
   document.getElementById('villa-statut').textContent = t(v.statut)
   remplirCarrousel(v.photos)
+  dessinerAxo()
   onglets.querySelectorAll('button').forEach(b => {
     const actif = b.dataset.id === id
     b.classList.toggle('actif', actif)
@@ -140,6 +141,41 @@ function dessinerOnglets() {
     return b
   }))
 }
+// --- Axonométries par niveau (rendus 3D d'étude) : éclaté, niveau haut, niveau bas ---
+let AXO = null, axoVue = 'eclate'
+const iL = () => ({ fr: 0, pt: 1, en: 2 })[langueCourante()]
+fetch('./axo/pieces.json').then(r => r.json()).then(d => { AXO = d; dessinerAxo() }).catch(() => document.getElementById('axo').hidden = true)
+const listeNiv = n => `<p class="niv">${n.titre[iL()]}</p><p class="cote">${n.cote[iL()]}</p><ol>` + n.pieces.map((p, i) => `<li><span>${i + 1}</span>${p[iL()]}</li>`).join('') + '</ol>'
+function dessinerAxo() {
+  if (!AXO) return
+  const v = AXO[villaCourante], l = iL()
+  const vues = [['eclate', t('axo.deux', 'Les deux niveaux')], ['haut', v.haut.titre[l]], ['bas', v.bas.titre[l]]]
+  const choix = document.getElementById('axo-choix')
+  choix.replaceChildren(...vues.map(([k, nom]) => {
+    const b = document.createElement('button')
+    b.role = 'tab'; b.textContent = nom
+    b.classList.toggle('actif', k === axoVue); b.setAttribute('aria-selected', k === axoVue)
+    b.addEventListener('click', () => { axoVue = k; dessinerAxo() })
+    return b
+  }))
+  const fichier = axoVue === 'eclate' ? 'eclate' : v[axoVue].fichier
+  const img = document.getElementById('axo-img')
+  const src = `./axo/villa_${villaCourante}_${fichier}_mini.webp`
+  if (!img.src.endsWith(src.slice(1))) {
+    img.classList.add('charge')
+    img.onload = () => img.classList.remove('charge')
+    img.src = src
+    img.srcset = `${src} 900w, ${src.replace('_mini', '')} 2000w`
+    img.sizes = '(max-width: 860px) 100vw, 62vw'
+  }
+  img.alt = `${t('axo.alt', 'Axonométrie')} · ${t('Villa')} ${villaCourante} · ${vues.find(x => x[0] === axoVue)[1]}`
+  const note = v.note ? `<p class="note">${v.note[l]}</p>` : ''
+  document.getElementById('axo-legende').innerHTML = axoVue === 'eclate'
+    ? `<div class="deux"><p class="cote">${t('axo.deux.p', "Niveau haut soulevé, relié au niveau bas par les lignes de rappel des angles et de l'escalier.")}</p><div class="bloc-niv">${listeNiv(v.haut)}</div><div class="bloc-niv">${listeNiv(v.bas)}</div></div>${note}`
+    : listeNiv(v[axoVue]) + note
+  document.getElementById('axo-tourner').href = `./axo/eclate/villa_${villaCourante}/index.html?lang=${langueCourante()}`
+}
+
 dessinerOnglets()
 montrerVilla('D')
 addEventListener('resize', () => allerDiapo(indexCar, true))
