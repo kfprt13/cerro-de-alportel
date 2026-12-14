@@ -145,11 +145,7 @@ const TR = {
   'visite.prep': { pt: 'Em preparação', en: 'In preparation' },
 
   // --- contact et pied de page
-  'contact.titre': { pt: 'Receber o dossier', en: 'Request the file' },
-  'contact.p': {
-    pt: 'Plantas, licenças, estado detalhado da estrutura, estimativa dos trabalhos em falta: o dossier completo é enviado a pedido, e pode ser organizada uma visita ao terreno.',
-    en: 'Plans, permits, a detailed report on the structure, an estimate of the remaining work: the full file is sent on request, and a site visit can be arranged.',
-  },
+  'contact.titre': { pt: 'Contacto', en: 'Contact' },
   'contact.manque': { pt: 'Contactos a acrescentar (e-mail, telefone, WhatsApp).', en: 'Contact details to be added (email, phone, WhatsApp).' },
   'pied.mention': {
     pt: 'Fotos da obra: reais. Vistas do projeto concluído: imagens geradas com assistência de IA a partir do projeto do arquiteto, não contratuais.',
